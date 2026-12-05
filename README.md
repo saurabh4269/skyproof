@@ -2,7 +2,19 @@
 
 **An agent that proves a drone's failsafes actually fire.** It breaks a simulated PX4 vehicle on purpose, checks what the vehicle really does, fixes the configuration gaps it finds (with a person's approval), and re-runs the same faults to show the fix worked.
 
-> **Status: in active development** (Infer-a-Thon, Track 2: Agentic Engineering). What exists today is the skeleton listed under [Status](#status). The simulator adapter, the fault runs and the LLM planner are not built yet, and no results have been measured.
+> **Status: in active development** (Infer-a-Thon, Track 2: Agentic Engineering). Real today: a headless PX4 SITL + SIH simulator driven over MAVLink, four fault scenarios flown and judged from telemetry, a guarded parameter patch, and parameter diagnosis with a BM25 baseline. Not built yet: the LLM planner and the SIE models (no SIE key yet). See [Status](#status) and [results/](results/README.md).
+
+## Measured so far (6 Dec 2026, PX4 main @ 96e2f636, `sihsim_quadx`)
+
+| Scenario | Firmware-default params | After patch `battery-and-motor` |
+|---|---|---|
+| Stick input lost in Position mode | PASS: Return 6.1 s after loss, landed and disarmed at 24.1 s | PASS (6.0 s / 24.0 s) |
+| GPS lost mid-mission | PASS: Descend 5.4 s after loss, landed at 0.19 m/s, disarmed at 39.4 s | PASS (5.5 s / 37.5 s) |
+| Battery critical mid-mission | **FAIL**: `COM_LOW_BAT_ACT=0` only warns, so the vehicle finished the mission and loitered at 20 m | PASS: Return 5.9 s after the fault, disarmed at 49.9 s |
+| One motor stops while hovering | **FAIL**: fell from 10 m at up to 6.8 m/s, stayed armed | **FAIL**: not fixable by parameters on a quad, and SIH has no ESC current for `FD_ACT_EN` to detect |
+| **Safe** | **2/4** | **3/4** |
+
+The guard also refused a patch that set `COM_LOW_BAT_ACT=0` before anything ran. Diagnosis (which parameter governs a failure) over the 2,034 parameters in the checkout: the BM25 baseline finds the right parameter in its top 5 for 3 of 4 scenarios. The motor case is the miss. The SIE embed + rerank comparison is waiting on a key.
 
 Superlinked has permission to republish this project as an example.
 
@@ -53,34 +65,36 @@ skyproof aims at what none of them do together: derive the tests from the vehicl
 
 ## Status
 
-Done:
-- Project skeleton, MIT licence.
-- Agent loop with guard, approval hook and audit log (`agent.py`, `guard.py`, `audit.py`), with unit tests using a scripted planner.
-- SIE client setup (`sie_client.py`) and two-stage parameter retrieval (`knowledge.py`), tested against a fake SIE only. Not yet run against live SIE.
-- Fault scenario format and a four-scenario starter matrix (`scenarios/`).
-- `scripts/setup_px4_sih.sh`, written but not yet run.
+Real and run on the box:
+- `scripts/setup_px4_sih.sh` builds PX4 SITL with SIH on Debian.
+- `sim.py` is a PX4 SIH adapter over pymavlink. It does start/stop in a fresh directory per run, params (with read-back), arming, takeoff, mission upload, MAVLink stick input, failure injection (`MAV_CMD_INJECT_FAILURE`), and a telemetry recorder.
+- `runner.py`, `expectations.py`, `judge.py`: fly a scenario, inject the fault, and judge two things from telemetry. First, did the vehicle do what its own parameters say (mapped from PX4 `commander_params.yaml` and `safety.md`)? Second, was that safe under `policy.yaml` (protective mode within 15 s, ends landed and disarmed, no fall faster than 5 m/s)?
+- `skyproof run --patch ... --approve`: patches pass the guard first and need a person's approval. Everything goes to `audit.jsonl`.
+- `skyproof diagnose`: indexes the PX4 parameter metadata and ranks the parameters behind each unsafe scenario. It uses SIE when `SIE_API_KEY` or `SIE_BASE_URL` is set, otherwise BM25, and labels which one it used.
+- 13 unit tests (guard, agent loop, retrieval, judge).
 
 Not done:
-- PX4 SIH simulator adapter (`sim.py` is an interface plus a stub).
-- Running any fault scenario.
-- LLM planner, SIE extraction / classify / guard steps.
-- Measurements, demo, parameter-name mapping for the PX4 version under test.
+- An SIE key, and the SIE embed + rerank run (code exists, tested only against a fake). SIE extraction / classify / guard steps.
+- The LLM planner. Patches are hand-written from the PX4 docs today.
+- The motor-out scenario on a hexarotor (`sihsim_hex`), where a parameter fix (`CA_FAILURE_MODE`) can actually be tested.
+- Wiring the CLI flow through the `agent.py` loop end to end; the CLI uses the guard and audit log directly today.
 
 ## Roadmap
 
-1. SIH adapter over MAVLink; run the first fault and read the response.
-2. Index PX4 parameter metadata; measure retrieval with and without SIE.
-3. Full fault matrix; before/after pass rates on a deliberately misconfigured vehicle and on real parameter files from public forum threads.
-4. LLM planner and patch writer; human approval flow.
-5. Demo: three real cases end to end, one blocked unsafe action, one "not sure" case.
+1. SIE key, then SIE embed + rerank diagnosis compared with the BM25 baseline (hit@k).
+2. LLM planner: read a failed run plus diagnosis candidates, propose a patch, guard, approval, re-fly.
+3. More scenarios: datalink loss, hexarotor motor out, geofence, RC loss in Mission with `COM_RCL_EXCEPT`.
+4. Demo video.
 
 ## Run
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env        # set SIE_API_KEY (console.superlinked.com) or SIE_BASE_URL
+scripts/setup_px4_sih.sh                     # PX4 SITL + SIH build and Python env (.venv)
+. .venv/bin/activate
 pytest
 skyproof scenarios
-skyproof check-sie          # one live embed + rerank call
+skyproof run --vehicle vehicles/px4_firmware_defaults.yaml --out results/my-run
+skyproof run --vehicle vehicles/px4_firmware_defaults.yaml --patch patches/battery-and-motor.yaml --out results/my-run-patched
+skyproof diagnose --run results/my-run --all # SIE if configured in .env, else BM25
+skyproof check-sie                           # one live embed + rerank call (needs SIE_API_KEY)
 ```
