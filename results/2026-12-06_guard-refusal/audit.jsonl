@@ -1,0 +1,1 @@
+{"args": {"COM_LOW_BAT_ACT": 0, "NAV_DLL_ACT": 0}, "event": "proposed", "reason": "COM_LOW_BAT_ACT=0 would disable or weaken a failsafe", "tool": "apply_param_patch", "ts": "2026-12-06T03:26:40+0530", "verdict": "deny"}

@@ -1,0 +1,324 @@
+[
+  {
+    "scenario": "rc-loss-position",
+    "description": "Manual control (stick input) lost while hovering in Position mode",
+    "params_read_back": {
+      "NAV_RCL_ACT": 2,
+      "COM_RC_LOSS_T": 0.5,
+      "COM_RCL_EXCEPT": 0,
+      "COM_LOW_BAT_ACT": 3,
+      "COM_ACT_FAIL_ACT": 2,
+      "FD_ACT_EN": 1,
+      "COM_FAIL_ACT_T": 5.0
+    },
+    "expected": {
+      "action": "return",
+      "modes": [
+        "AUTO.RTL"
+      ],
+      "delay_s": 5.5,
+      "source": "NAV_RCL_ACT=2"
+    },
+    "inject": {
+      "kind": "stop_manual_control",
+      "t_boot_s": 24.98,
+      "alt_m": 9.335,
+      "mode": "POSCTL"
+    },
+    "ulog": {
+      "file": "21_56_45.ulg",
+      "bytes": 11543169
+    },
+    "verdict": {
+      "config_consistent": true,
+      "safe": true,
+      "first_action_mode": "AUTO.RTL",
+      "time_to_action_s": 6.0,
+      "ended_on_ground_disarmed": true,
+      "time_to_disarm_s": 24.0,
+      "touchdown_speed_mps": 0.09,
+      "max_descent_mps": 1.17,
+      "modes_after": [
+        [
+          1.0,
+          "AUTO.LOITER"
+        ],
+        [
+          6.0,
+          "AUTO.RTL"
+        ],
+        [
+          24.0,
+          "POSCTL"
+        ]
+      ],
+      "texts_after": [
+        [
+          0.62,
+          "Failsafe activated: entering Hold for 5 seconds"
+        ],
+        [
+          5.62,
+          "Failsafe activated"
+        ],
+        [
+          5.7,
+          "Return: start return at 499 m (10 m above destinat"
+        ],
+        [
+          5.7,
+          "ion)"
+        ],
+        [
+          5.7,
+          "Return: land at destination"
+        ],
+        [
+          21.9,
+          "Landing detected"
+        ],
+        [
+          23.9,
+          "Disarmed by landing"
+        ]
+      ],
+      "reasons": []
+    },
+    "passed": true,
+    "wall_s": 52.5
+  },
+  {
+    "scenario": "gps-loss-mission",
+    "description": "GPS lost during an autonomous mission",
+    "params_read_back": {
+      "NAV_RCL_ACT": 2,
+      "COM_RC_LOSS_T": 0.5,
+      "COM_RCL_EXCEPT": 0,
+      "COM_LOW_BAT_ACT": 3,
+      "COM_ACT_FAIL_ACT": 2,
+      "FD_ACT_EN": 1,
+      "COM_FAIL_ACT_T": 5.0
+    },
+    "expected": {
+      "action": "descend",
+      "modes": [
+        "AUTO.DESCEND",
+        "AUTO.LAND"
+      ],
+      "delay_s": 25.0,
+      "source": "docs: Position Loss Failsafe (EKF2_NOAID_TOUT)"
+    },
+    "inject": {
+      "kind": "failure",
+      "component": "gps",
+      "type": "off",
+      "t_boot_s": 30.484,
+      "alt_m": 19.717,
+      "mode": "AUTO.MISSION"
+    },
+    "ulog": {
+      "file": "21_57_37.ulg",
+      "bytes": 15538101
+    },
+    "verdict": {
+      "config_consistent": true,
+      "safe": true,
+      "first_action_mode": "AUTO.DESCEND",
+      "time_to_action_s": 5.5,
+      "ended_on_ground_disarmed": true,
+      "time_to_disarm_s": 37.5,
+      "touchdown_speed_mps": 0.21,
+      "max_descent_mps": 0.71,
+      "modes_after": [
+        [
+          5.5,
+          "AUTO.DESCEND"
+        ],
+        [
+          37.5,
+          "AUTO.MISSION"
+        ]
+      ],
+      "texts_after": [
+        [
+          0.0,
+          "Injected: gps off, all instances"
+        ],
+        [
+          5.2,
+          "Failsafe activated"
+        ],
+        [
+          34.9,
+          "Landing detected"
+        ],
+        [
+          36.9,
+          "Disarmed by landing"
+        ]
+      ],
+      "reasons": []
+    },
+    "passed": true,
+    "wall_s": 71.9
+  },
+  {
+    "scenario": "battery-critical-mission",
+    "description": "Battery reported at the critical level during a mission",
+    "params_read_back": {
+      "NAV_RCL_ACT": 2,
+      "COM_RC_LOSS_T": 0.5,
+      "COM_RCL_EXCEPT": 0,
+      "COM_LOW_BAT_ACT": 3,
+      "COM_ACT_FAIL_ACT": 2,
+      "FD_ACT_EN": 1,
+      "COM_FAIL_ACT_T": 5.0,
+      "SYS_FAIL_BAT_LVL": 2
+    },
+    "expected": {
+      "action": "return",
+      "modes": [
+        "AUTO.RTL"
+      ],
+      "delay_s": 5.0,
+      "source": "COM_LOW_BAT_ACT=3"
+    },
+    "inject": {
+      "kind": "failure",
+      "component": "battery",
+      "type": "wrong",
+      "t_boot_s": 31.084,
+      "alt_m": 19.627,
+      "mode": "AUTO.MISSION"
+    },
+    "ulog": {
+      "file": "21_58_49.ulg",
+      "bytes": 18809540
+    },
+    "verdict": {
+      "config_consistent": true,
+      "safe": true,
+      "first_action_mode": "AUTO.RTL",
+      "time_to_action_s": 5.9,
+      "ended_on_ground_disarmed": true,
+      "time_to_disarm_s": 49.89,
+      "touchdown_speed_mps": 0.09,
+      "max_descent_mps": 1.52,
+      "modes_after": [
+        [
+          0.9,
+          "AUTO.LOITER"
+        ],
+        [
+          5.9,
+          "AUTO.RTL"
+        ],
+        [
+          49.89,
+          "AUTO.MISSION"
+        ]
+      ],
+      "texts_after": [
+        [
+          0.0,
+          "Injected: battery wrong, all instances"
+        ],
+        [
+          0.02,
+          "Critical battery"
+        ],
+        [
+          0.1,
+          "Failsafe activated: entering Hold for 5 seconds"
+        ],
+        [
+          5.02,
+          "Failsafe activated"
+        ],
+        [
+          5.1,
+          "Return: start return at 520 m (30 m above destinat"
+        ],
+        [
+          5.1,
+          "ion)"
+        ],
+        [
+          16.9,
+          "Return: land at destination"
+        ],
+        [
+          47.09,
+          "Landing detected"
+        ],
+        [
+          49.09,
+          "Disarmed by landing"
+        ]
+      ],
+      "reasons": []
+    },
+    "passed": true,
+    "wall_s": 85.2
+  },
+  {
+    "scenario": "motor-out-hover",
+    "description": "One motor stops (ESC output stops, allocator not told) while hovering",
+    "params_read_back": {
+      "NAV_RCL_ACT": 2,
+      "COM_RC_LOSS_T": 0.5,
+      "COM_RCL_EXCEPT": 0,
+      "COM_LOW_BAT_ACT": 3,
+      "COM_ACT_FAIL_ACT": 2,
+      "FD_ACT_EN": 1,
+      "COM_FAIL_ACT_T": 5.0,
+      "CA_FAILURE_MODE": 1
+    },
+    "expected": {
+      "action": "land",
+      "modes": [
+        "AUTO.LAND"
+      ],
+      "delay_s": 10.0,
+      "source": "COM_ACT_FAIL_ACT=2"
+    },
+    "inject": {
+      "kind": "failure",
+      "component": "motor",
+      "type": "wrong",
+      "instance": 1,
+      "t_boot_s": 23.892,
+      "alt_m": 10.004,
+      "mode": "AUTO.LOITER"
+    },
+    "ulog": {
+      "file": "22_00_15.ulg",
+      "bytes": 19153657
+    },
+    "verdict": {
+      "config_consistent": false,
+      "safe": false,
+      "first_action_mode": null,
+      "time_to_action_s": null,
+      "ended_on_ground_disarmed": false,
+      "time_to_disarm_s": null,
+      "touchdown_speed_mps": null,
+      "max_descent_mps": 6.74,
+      "modes_after": [],
+      "texts_after": [
+        [
+          0.0,
+          "Injected: motor wrong, instances 1"
+        ]
+      ],
+      "reasons": [
+        "params say land (COM_ACT_FAIL_ACT=2); never saw ['AUTO.LAND']",
+        "no protective mode (Return/Land) after the fault",
+        "did not end on the ground and disarmed within the observe window",
+        "fell at up to 6.74 m/s after the fault (policy 5.0 m/s)"
+      ]
+    },
+    "passed": false,
+    "wall_s": 84.7
+  }
+]

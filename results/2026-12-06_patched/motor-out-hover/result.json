@@ -1,0 +1,59 @@
+{
+  "scenario": "motor-out-hover",
+  "description": "One motor stops (ESC output stops, allocator not told) while hovering",
+  "params_read_back": {
+    "NAV_RCL_ACT": 2,
+    "COM_RC_LOSS_T": 0.5,
+    "COM_RCL_EXCEPT": 0,
+    "COM_LOW_BAT_ACT": 3,
+    "COM_ACT_FAIL_ACT": 2,
+    "FD_ACT_EN": 1,
+    "COM_FAIL_ACT_T": 5.0,
+    "CA_FAILURE_MODE": 1
+  },
+  "expected": {
+    "action": "land",
+    "modes": [
+      "AUTO.LAND"
+    ],
+    "delay_s": 10.0,
+    "source": "COM_ACT_FAIL_ACT=2"
+  },
+  "inject": {
+    "kind": "failure",
+    "component": "motor",
+    "type": "wrong",
+    "instance": 1,
+    "t_boot_s": 23.892,
+    "alt_m": 10.004,
+    "mode": "AUTO.LOITER"
+  },
+  "ulog": {
+    "file": "22_00_15.ulg",
+    "bytes": 19153657
+  },
+  "verdict": {
+    "config_consistent": false,
+    "safe": false,
+    "first_action_mode": null,
+    "time_to_action_s": null,
+    "ended_on_ground_disarmed": false,
+    "time_to_disarm_s": null,
+    "touchdown_speed_mps": null,
+    "max_descent_mps": 6.74,
+    "modes_after": [],
+    "texts_after": [
+      [
+        0.0,
+        "Injected: motor wrong, instances 1"
+      ]
+    ],
+    "reasons": [
+      "params say land (COM_ACT_FAIL_ACT=2); never saw ['AUTO.LAND']",
+      "no protective mode (Return/Land) after the fault",
+      "did not end on the ground and disarmed within the observe window",
+      "fell at up to 6.74 m/s after the fault (policy 5.0 m/s)"
+    ]
+  },
+  "passed": false
+}

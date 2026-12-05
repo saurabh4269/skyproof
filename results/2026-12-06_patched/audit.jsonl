@@ -1,0 +1,6 @@
+{"args": {"COM_ACT_FAIL_ACT": 2, "COM_LOW_BAT_ACT": 3, "FD_ACT_EN": 1}, "event": "proposed", "reason": "parameter change; a person must approve", "tool": "apply_param_patch", "ts": "2026-12-06T03:26:45+0530", "verdict": "needs_approval"}
+{"approved": true, "by": "--approve flag", "event": "approval", "ts": "2026-12-06T03:26:45+0530"}
+{"error": null, "event": "scenario", "passed": true, "scenario": "rc-loss-position", "ts": "2026-12-06T03:27:37+0530"}
+{"error": null, "event": "scenario", "passed": true, "scenario": "gps-loss-mission", "ts": "2026-12-06T03:28:49+0530"}
+{"error": null, "event": "scenario", "passed": true, "scenario": "battery-critical-mission", "ts": "2026-12-06T03:30:14+0530"}
+{"error": null, "event": "scenario", "passed": false, "scenario": "motor-out-hover", "ts": "2026-12-06T03:31:39+0530"}

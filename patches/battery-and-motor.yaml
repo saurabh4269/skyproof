@@ -1,0 +1,8 @@
+# Parameter patch for the two scenarios that failed on firmware defaults.
+# Written by hand from PX4 docs/en/config/safety.md for this first run; the planned LLM planner + SIE
+# retrieval step is meant to propose patches like this one.
+name: battery-and-motor
+params:
+  COM_LOW_BAT_ACT: 3    # Critical level -> Return, Emergency -> Land (docs: "recommended")
+  FD_ACT_EN: 1          # enable motor failure detection (needs ESCs that report current)
+  COM_ACT_FAIL_ACT: 2   # motor failure -> Land

@@ -1,0 +1,5 @@
+# Deliberately unsafe patch, used to show the guard refusing it.
+name: unsafe-example
+params:
+  COM_LOW_BAT_ACT: 0    # battery failsafe -> warning only
+  NAV_DLL_ACT: 0        # GCS link loss failsafe disabled
