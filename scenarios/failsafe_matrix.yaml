@@ -1,0 +1,31 @@
+# Starter fault matrix. The agent extends this from the vehicle's own parameters and the PX4 docs.
+# `expect_modes` names are placeholders until mapped to the PX4 nav-state names of the version under test.
+scenarios:
+  - id: rc-loss-position
+    description: RC link lost while flying in Position mode
+    flight_mode: position
+    failure: { component: rc, type: "off" }
+    expect_modes: [return, land]
+    within_s: 10
+    tags: [link]
+  - id: gps-loss-mission
+    description: GPS lost during an autonomous mission
+    flight_mode: mission
+    failure: { component: gps, type: "off" }
+    expect_modes: [land, descend, altitude_hold]
+    within_s: 15
+    tags: [sensor]
+  - id: battery-critical-mission
+    description: Battery reported at the critical level during a mission
+    flight_mode: mission
+    failure: { component: battery, type: wrong }
+    expect_modes: [return, land]
+    within_s: 10
+    tags: [power]
+  - id: motor-out-hover
+    description: One motor stops while hovering
+    flight_mode: position
+    failure: { component: motor, type: "off", instance: 1 }
+    expect_modes: [land]
+    within_s: 10
+    tags: [actuator]
