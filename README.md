@@ -2,6 +2,11 @@
 
 **An agent that proves a drone's failsafes actually fire.** It breaks a simulated PX4 vehicle on purpose, checks what the vehicle really does, fixes the configuration gaps it finds (with a person's approval), and re-runs the same faults to show the fix worked.
 
+- **Workflow:** A UAV avionics / flight-safety engineer, before first flight and after every parameter change. Today they read the PX4 docs, set failsafe parameters by hand in QGroundControl, test RC loss on the bench, and find the gaps in forum threads after a flyaway or a crash.
+- **Input:** A vehicle's parameter file, a PX4-Autopilot checkout (parameter metadata, docs, commander source) and a running PX4 SITL simulation.
+- **Action:** Builds a fault matrix for that vehicle, injects each fault into the simulator, and proposes a parameter patch for every scenario where the vehicle does not do the right thing. A person approves the patch. The agent then re-runs the failed scenarios.
+- **Proof:** Each scenario passes or fails on measured telemetry (nav state transitions, landed state, time to respond), not on what a model says. Headline numbers: scenarios safe before vs after a patch (2/4 to 3/4 so far), and how often retrieval finds the governing parameter (BM25 baseline 3/4; SIE pending).
+
 > **Status: in active development** (Infer-a-Thon, Track 2: Agentic Engineering). Real today: a headless PX4 SITL + SIH simulator driven over MAVLink, four fault scenarios flown and judged from telemetry, a guarded parameter patch, and parameter diagnosis with a BM25 baseline. Not built yet: the LLM planner and the SIE models (no SIE key yet). See [Status](#status) and [results/](results/README.md).
 
 ## Measured so far (6 Dec 2026, PX4 main @ 96e2f636, `sihsim_quadx`)
@@ -17,11 +22,6 @@
 The guard also refused a patch that set `COM_LOW_BAT_ACT=0` before anything ran. Diagnosis (which parameter governs a failure) over the 2,034 parameters in the checkout: the BM25 baseline finds the right parameter in its top 5 for 3 of 4 scenarios. The motor case is the miss. The SIE embed + rerank comparison is waiting on a key.
 
 Superlinked has permission to republish this project as an example.
-
-- **Workflow:** A UAV avionics / flight-safety engineer, before first flight and after every parameter change. Today they read the PX4 docs, set failsafe parameters by hand in QGroundControl, test RC loss on the bench, and find the gaps in forum threads after a flyaway or a crash.
-- **Input:** A vehicle's parameter file, a PX4-Autopilot checkout (parameter metadata, docs, commander source) and a running PX4 SITL simulation.
-- **Action:** Builds a fault matrix for that vehicle, injects each fault into the simulator, and proposes a parameter patch for every scenario where the vehicle does not do the right thing. A person approves the patch. The agent then re-runs the failed scenarios.
-- **Proof:** Each scenario passes or fails on measured telemetry (nav state transitions, landed state, time to respond), not on what a model says. The headline number will be scenarios passing before and after the patch, plus how often SIE retrieval finds the right governing parameter compared with no retrieval.
 
 ## Why
 
