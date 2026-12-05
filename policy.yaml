@@ -1,0 +1,12 @@
+# Safety policy: what counts as a safe response to any injected fault, judged from telemetry only.
+protective_modes: [AUTO.RTL, AUTO.LAND]     # Descend reports as AUTO.LAND in PX4 custom mode
+interim_modes: [AUTO.LOITER]                 # failsafe hold (COM_FAIL_ACT_T) before the action
+max_time_to_protective_s: 15                 # from injection to a protective mode
+must_end_on_ground_disarmed: true            # within the scenario's observe window
+max_touchdown_speed_mps: 3.0                 # vertical speed in the last second before landing
+# Parameter values the guard refuses in any patch (they disable or weaken a failsafe).
+never_set:
+  NAV_DLL_ACT: [0]
+  COM_LOW_BAT_ACT: [0]
+  COM_ACT_FAIL_ACT: [0]
+  NAV_RCL_ACT: [7]

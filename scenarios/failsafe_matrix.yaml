@@ -1,31 +1,31 @@
-# Starter fault matrix. The agent extends this from the vehicle's own parameters and the PX4 docs.
-# `expect_modes` names are placeholders until mapped to the PX4 nav-state names of the version under test.
+# Starter fault matrix for a quadrotor. Each scenario: how to fly, what to break, how long to watch.
+# What the vehicle SHOULD do is not written here: skyproof derives the expected action from the vehicle's
+# own parameters (see expectations.py, built from PX4 commander_params.yaml and docs/en/config/safety.md),
+# and the safety policy in policy.yaml says what counts as safe.
 scenarios:
   - id: rc-loss-position
-    description: RC link lost while flying in Position mode
-    flight_mode: position
-    failure: { component: rc, type: "off" }
-    expect_modes: [return, land]
-    within_s: 10
+    description: Manual control (stick input) lost while hovering in Position mode
+    setup: hover_position
+    inject: { kind: stop_manual_control }
+    observe_s: 90
     tags: [link]
   - id: gps-loss-mission
     description: GPS lost during an autonomous mission
-    flight_mode: mission
-    failure: { component: gps, type: "off" }
-    expect_modes: [land, descend, altitude_hold]
-    within_s: 15
+    setup: mission
+    inject: { kind: failure, component: gps, type: "off" }
+    observe_s: 120
     tags: [sensor]
   - id: battery-critical-mission
     description: Battery reported at the critical level during a mission
-    flight_mode: mission
-    failure: { component: battery, type: wrong }
-    expect_modes: [return, land]
-    within_s: 10
+    setup: mission
+    inject: { kind: failure, component: battery, type: wrong }
+    harness_params: { SYS_FAIL_BAT_LVL: 2 }   # inject at the Critical level (default 3 = Emergency)
+    observe_s: 150
     tags: [power]
   - id: motor-out-hover
-    description: One motor stops while hovering
-    flight_mode: position
-    failure: { component: motor, type: "off", instance: 1 }
-    expect_modes: [land]
-    within_s: 10
+    description: One motor stops (ESC output stops, allocator not told) while hovering
+    setup: hover_loiter
+    inject: { kind: failure, component: motor, type: wrong, instance: 1 }
+    harness_params: { CA_FAILURE_MODE: 1 }
+    observe_s: 60
     tags: [actuator]

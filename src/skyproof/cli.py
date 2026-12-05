@@ -1,12 +1,36 @@
-"""Command line entry point. Only `check-sie` and `scenarios` work today."""
+"""Command line entry point."""
 
 from __future__ import annotations
 
 import argparse
+import json
+import sys
+import time
 from pathlib import Path
 
 from .scenarios import load_scenarios
-from .sie_client import load_models, make_client
+
+
+def _summary_md(title: str, vehicle: dict, results: list[dict]) -> str:
+    lines = [f"# {title}", "", f"Vehicle profile: `{vehicle['name']}`", "",
+             "| Scenario | Params say | Vehicle did (first protective mode, s after fault) | Ended landed+disarmed (s) | Matches params | Safe (policy) |",
+             "|---|---|---|---|---|---|"]
+    for r in results:
+        if "verdict" not in r:
+            lines.append(f"| {r['scenario']} | | ERROR: {r.get('error')} | | | FAIL |")
+            continue
+        v, e = r["verdict"], r["expected"]
+        did = f"{v['first_action_mode']} @ {v['time_to_action_s']}s" if v["first_action_mode"] else "no protective mode"
+        lines.append(
+            f"| {r['scenario']} | {e['action']} ({e['source']}) | {did} | {v['time_to_disarm_s'] if v['ended_on_ground_disarmed'] else 'no'} | "
+            f"{'yes' if v['config_consistent'] else 'NO'} | {'PASS' if v['safe'] else 'FAIL'} |"
+        )
+    passed = sum(1 for r in results if r.get("passed"))
+    lines += ["", f"**{passed}/{len(results)} scenarios safe.**", ""]
+    for r in results:
+        if r.get("verdict", {}).get("reasons"):
+            lines.append(f"- {r['scenario']}: " + "; ".join(r["verdict"]["reasons"]))
+    return "\n".join(lines) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -15,18 +39,74 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("check-sie", help="call SIE once to confirm credentials and the embed/rerank models")
     sc = sub.add_parser("scenarios", help="list the fault scenarios")
     sc.add_argument("--file", type=Path, default=Path("scenarios/failsafe_matrix.yaml"))
+    run = sub.add_parser("run", help="fly every scenario in PX4 SIH and judge it")
+    run.add_argument("--vehicle", type=Path, required=True)
+    run.add_argument("--patch", type=Path, help="parameter patch to apply on top of the vehicle (needs approval)")
+    run.add_argument("--approve", action="store_true", help="a person approves the patch (otherwise asked interactively)")
+    run.add_argument("--only", nargs="*", help="scenario ids")
+    run.add_argument("--file", type=Path, default=Path("scenarios/failsafe_matrix.yaml"))
+    run.add_argument("--policy", type=Path, default=Path("policy.yaml"))
+    run.add_argument("--px4", type=Path, default=Path("PX4-Autopilot"))
+    run.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
 
     if args.cmd == "scenarios":
         for s in load_scenarios(args.file):
-            print(f"{s.id:28} {s.flight_mode:10} {s.failure['component']}:{s.failure['type']}  {s.description}")
+            print(f"{s.id:28} {s.setup:15} {s.inject}  {s.description}")
+        return 0
+
+    if args.cmd == "run":
+        from .audit import AuditLog
+        from .guard import Guard, Verdict
+        from .runner import load_yaml, run_scenario
+
+        vehicle = load_yaml(args.vehicle)
+        params = dict(vehicle["params"])
+        audit = AuditLog(args.out / "audit.jsonl")
+        title = f"skyproof run: {vehicle['name']}"
+        if args.patch:
+            patch = load_yaml(args.patch)
+            guard = Guard(disabled_values={k: set(v) for k, v in load_yaml(args.policy).get("never_set", {}).items()})
+            d = guard.check("apply_param_patch", {"params": patch["params"]})
+            audit.write("proposed", tool="apply_param_patch", args=patch["params"], verdict=d.verdict, reason=d.reason)
+            if d.verdict is Verdict.DENY:
+                print(f"patch refused by guard: {d.reason}")
+                return 2
+            ok = args.approve or input(f"Apply patch {patch['params']}? [y/N] ").strip().lower() == "y"
+            audit.write("approval", approved=ok, by="--approve flag" if args.approve else "interactive")
+            if not ok:
+                print("patch declined")
+                return 3
+            params.update(patch["params"])
+            title += f" + patch {patch['name']}"
+        policy = load_yaml(args.policy)
+        results = []
+        for s in load_scenarios(args.file):
+            if args.only and s.id not in args.only:
+                continue
+            t0 = time.time()
+            print(f"== {s.id}", flush=True)
+            r = run_scenario(args.px4, s, params, policy, args.out / s.id)
+            r["wall_s"] = round(time.time() - t0, 1)
+            audit.write("scenario", scenario=s.id, passed=r.get("passed"), error=r.get("error"))
+            print(json.dumps({k: r.get(k) for k in ("passed", "error")}), r.get("verdict", {}).get("reasons"), flush=True)
+            results.append(r)
+        (args.out / "summary.json").write_text(json.dumps(results, indent=2, default=str))
+        (args.out / "summary.md").write_text(_summary_md(title, vehicle, results))
+        print((args.out / "summary.md").read_text())
         return 0
 
     if args.cmd == "check-sie":
         from sie_sdk.types import Item
 
+        from .sie_client import load_models, make_client
+
         models = load_models()
-        client = make_client()
+        try:
+            client = make_client()
+        except RuntimeError as exc:
+            print(f"SIE not configured: {exc}", file=sys.stderr)
+            return 2
         vec = client.encode(models.embed, Item(text="RC link lost in position mode"))
         print(f"embed {models.embed}: dense dim {len(vec['dense'])}")
         scored = client.score(
