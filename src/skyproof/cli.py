@@ -52,7 +52,26 @@ def main(argv: list[str] | None = None) -> int:
     rj.add_argument("--out", type=Path, required=True)
     rj.add_argument("--vehicle", type=Path, required=True)
     rj.add_argument("--policy", type=Path, default=Path("policy.yaml"))
+    dg = sub.add_parser("diagnose", help="rank the PX4 parameters behind each unsafe scenario (SIE, or BM25 if SIE is not configured)")
+    dg.add_argument("--run", type=Path, required=True)
+    dg.add_argument("--px4", type=Path, default=Path("PX4-Autopilot"))
+    dg.add_argument("--top-k", type=int, default=5)
+    dg.add_argument("--all", action="store_true", help="also scenarios that passed")
     args = parser.parse_args(argv)
+
+    if args.cmd == "diagnose":
+        from dotenv import load_dotenv
+
+        from .diagnose import diagnose_run
+
+        load_dotenv()
+        d = diagnose_run(args.run, args.px4, args.top_k, args.all)
+        name = f"diagnosis_{d['backend']}.json"
+        (args.run / name).write_text(json.dumps(d, indent=2))
+        print(f"backend={d['backend']} params={d['n_params_indexed']} hit@{args.top_k}={d[f'hit_at_{args.top_k}']}")
+        for s in d["scenarios"]:
+            print(f"- {s['scenario']}: " + ", ".join(f"{c['name']}({c['score']})" for c in s["candidates"]) + f"  gold rank: {s['first_gold_rank']}")
+        return 0
 
     if args.cmd == "judge":
         from .expectations import Expected

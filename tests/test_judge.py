@@ -31,3 +31,10 @@ def test_fall_is_flagged():
     rows = hover(0, 10) + [{"t": 10 + i * 0.1, "kind": "pos", "alt": max(0.0, 10 - 0.8 * i)} for i in range(30)]
     v = judge(rows, 10.0, expected_for("motor-out-hover", {"FD_ACT_EN": 0}), POLICY)
     assert not v.safe and v.max_descent_mps > 5
+
+
+def test_diagnosis_query_hides_param_names():
+    from skyproof.diagnose import query_for
+
+    q = query_for({"description": "One motor stops", "verdict": {"reasons": ["params say land (COM_ACT_FAIL_ACT=2); never saw"]}})
+    assert "COM_ACT_FAIL_ACT" not in q

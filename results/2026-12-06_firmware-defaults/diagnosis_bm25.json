@@ -1,0 +1,139 @@
+{
+  "backend": "bm25",
+  "n_params_indexed": 2034,
+  "top_k": 5,
+  "scenarios": [
+    {
+      "scenario": "rc-loss-position",
+      "query": "Manual control (stick input) lost while hovering in Position mode. Observed: unexpected response. Which failsafe action parameter controls this?",
+      "candidates": [
+        {
+          "name": "COM_RCL_EXCEPT",
+          "score": 24.565
+        },
+        {
+          "name": "NAV_RCL_ACT",
+          "score": 20.748
+        },
+        {
+          "name": "RD_YAW_STK_GAIN",
+          "score": 20.258
+        },
+        {
+          "name": "RM_YAW_STK_GAIN",
+          "score": 20.258
+        },
+        {
+          "name": "MPC_MAN_Y_TAU",
+          "score": 19.444
+        }
+      ],
+      "gold": [
+        "COM_RCL_EXCEPT",
+        "COM_RC_LOSS_T",
+        "NAV_RCL_ACT"
+      ],
+      "hit": true,
+      "first_gold_rank": 1
+    },
+    {
+      "scenario": "gps-loss-mission",
+      "query": "GPS lost during an autonomous mission. Observed: unexpected response. Which failsafe action parameter controls this?",
+      "candidates": [
+        {
+          "name": "COM_WIND_MAX",
+          "score": 19.314
+        },
+        {
+          "name": "COM_POS_FS_ACT",
+          "score": 14.966
+        },
+        {
+          "name": "COM_POS_LOW_ACT",
+          "score": 14.142
+        },
+        {
+          "name": "COM_OF_LOSS_T",
+          "score": 13.342
+        },
+        {
+          "name": "COM_DLL_EXCEPT",
+          "score": 12.938
+        }
+      ],
+      "gold": [
+        "COM_POS_FS_ACT",
+        "COM_POS_FS_EPH",
+        "EKF2_NOAID_TOUT"
+      ],
+      "hit": true,
+      "first_gold_rank": 2
+    },
+    {
+      "scenario": "battery-critical-mission",
+      "query": "Battery reported at the critical level during a mission. Observed: no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window. Which failsafe action parameter controls this?",
+      "candidates": [
+        {
+          "name": "COM_LOW_BAT_ACT",
+          "score": 39.779
+        },
+        {
+          "name": "DAA_LVL_CRIT_ACT",
+          "score": 31.068
+        },
+        {
+          "name": "NAV_RCL_ACT",
+          "score": 28.584
+        },
+        {
+          "name": "NAV_TRAFF_AVOID",
+          "score": 26.28
+        },
+        {
+          "name": "GF_ACTION",
+          "score": 26.184
+        }
+      ],
+      "gold": [
+        "BAT_CRIT_THR",
+        "COM_LOW_BAT_ACT"
+      ],
+      "hit": true,
+      "first_gold_rank": 1
+    },
+    {
+      "scenario": "motor-out-hover",
+      "query": "One motor stops (ESC output stops, allocator not told) while hovering. Observed: no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window; fell at up to 6.82 m/s after the fault (policy 5.0 m/s). Which failsafe action parameter controls this?",
+      "candidates": [
+        {
+          "name": "SENS_AFBR_DFM",
+          "score": 35.934
+        },
+        {
+          "name": "ICE_RUN_FAULT_D",
+          "score": 34.359
+        },
+        {
+          "name": "NAV_RCL_ACT",
+          "score": 33.967
+        },
+        {
+          "name": "NAV_DLL_ACT",
+          "score": 30.675
+        },
+        {
+          "name": "ASPD_SCALE_APPLY",
+          "score": 29.369
+        }
+      ],
+      "gold": [
+        "CA_FAILURE_MODE",
+        "COM_ACT_FAIL_ACT",
+        "FD_ACT_EN"
+      ],
+      "hit": false,
+      "first_gold_rank": null
+    }
+  ],
+  "hit_at_5": "3/4"
+}
