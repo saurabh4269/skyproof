@@ -6,3 +6,5 @@ runs/
 .pytest_cache/
 PX4-Autopilot/
 *.ulg
+flight.ulg
+work/

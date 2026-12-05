@@ -13,7 +13,7 @@ ACTION_MODES = {
     "hold": ["AUTO.LOITER"],
     "return": ["AUTO.RTL"],
     "land": ["AUTO.LAND"],
-    "descend": ["AUTO.LAND"],
+    "descend": ["AUTO.DESCEND", "AUTO.LAND"],
     "terminate": [],
     "disarm": [],
     "warn": [],

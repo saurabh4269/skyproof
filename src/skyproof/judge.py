@@ -17,6 +17,7 @@ class Verdict:
     ended_on_ground_disarmed: bool
     time_to_disarm_s: float | None
     touchdown_speed_mps: float | None
+    max_descent_mps: float | None
     modes_after: list[tuple[float, str]]
     texts_after: list[tuple[float, str]]
     reasons: list[str]
@@ -43,6 +44,16 @@ def judge(rows: list[dict[str, Any]], t_inject: float, expected: Expected, polic
         if len(pos) >= 2:
             touchdown = round(abs(pos[-1]["alt"] - pos[0]["alt"]) / max(pos[-1]["t"] - pos[0]["t"], 1e-3), 2)
     ended_ok = disarm_dt is not None and landed_dt is not None
+    pos_all = [r for r in after if r["kind"] == "pos"]
+    max_descent = None
+    for i, a in enumerate(pos_all):
+        b = next((x for x in pos_all[i:] if x["t"] - a["t"] >= 1.0), None)
+        if b is None:
+            break
+        rate = (a["alt"] - b["alt"]) / (b["t"] - a["t"])
+        max_descent = rate if max_descent is None else max(max_descent, rate)
+    if max_descent is not None:
+        max_descent = round(max_descent, 2)
 
     # 1) config consistency
     if expected.action == "warn":
@@ -71,6 +82,9 @@ def judge(rows: list[dict[str, Any]], t_inject: float, expected: Expected, polic
     if policy.get("must_end_on_ground_disarmed") and not ended_ok:
         safe = False
         reasons.append("did not end on the ground and disarmed within the observe window")
+    if max_descent is not None and max_descent > policy.get("max_descent_mps", 1e9):
+        safe = False
+        reasons.append(f"fell at up to {max_descent} m/s after the fault (policy {policy['max_descent_mps']} m/s)")
     if touchdown is not None and touchdown > policy["max_touchdown_speed_mps"]:
         safe = False
         reasons.append(f"touchdown at {touchdown} m/s (policy {policy['max_touchdown_speed_mps']} m/s)")
@@ -83,6 +97,7 @@ def judge(rows: list[dict[str, Any]], t_inject: float, expected: Expected, polic
         ended_on_ground_disarmed=ended_ok,
         time_to_disarm_s=disarm_dt,
         touchdown_speed_mps=touchdown,
+        max_descent_mps=max_descent,
         modes_after=modes_after,
         texts_after=texts_after,
         reasons=reasons,

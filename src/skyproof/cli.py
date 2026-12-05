@@ -48,7 +48,39 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--policy", type=Path, default=Path("policy.yaml"))
     run.add_argument("--px4", type=Path, default=Path("PX4-Autopilot"))
     run.add_argument("--out", type=Path, required=True)
+    rj = sub.add_parser("judge", help="re-judge saved runs from their telemetry (no flying)")
+    rj.add_argument("--out", type=Path, required=True)
+    rj.add_argument("--vehicle", type=Path, required=True)
+    rj.add_argument("--policy", type=Path, default=Path("policy.yaml"))
     args = parser.parse_args(argv)
+
+    if args.cmd == "judge":
+        from .expectations import Expected
+        from .judge import judge
+        from .runner import load_yaml
+
+        policy, vehicle = load_yaml(args.policy), load_yaml(args.vehicle)
+        old = {"AUTO.SUB20": "AUTO.DESCEND"}  # decoded before the DESCEND sub-mode was mapped
+        results = json.loads((args.out / "summary.json").read_text())
+        for r in results:
+            if "inject" not in r or "expected" not in r:
+                continue
+            rows = [json.loads(line) for line in (args.out / r["scenario"] / "telemetry.jsonl").read_text().splitlines()]
+            for row in rows:
+                if row.get("kind") == "mode":
+                    row["mode"] = old.get(row["mode"], row["mode"])
+            from .expectations import expected_for
+
+            exp = expected_for(r["scenario"], r["params_read_back"])
+            r["expected"] = exp.__dict__
+            v = judge(rows, r["inject"]["t_boot_s"], exp, policy)
+            r["verdict"], r["passed"] = v.to_dict(), v.safe
+            (args.out / r["scenario"] / "result.json").write_text(json.dumps(r, indent=2, default=str))
+        (args.out / "summary.json").write_text(json.dumps(results, indent=2, default=str))
+        md = _summary_md(f"skyproof run: {vehicle['name']}", vehicle, results)
+        (args.out / "summary.md").write_text(md + "\n_Re-judged from the saved telemetry with `skyproof judge` (no re-flight)._\n")
+        print(md)
+        return 0
 
     if args.cmd == "scenarios":
         for s in load_scenarios(args.file):

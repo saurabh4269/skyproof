@@ -1,0 +1,88 @@
+{
+  "scenario": "rc-loss-position",
+  "description": "Manual control (stick input) lost while hovering in Position mode",
+  "params_read_back": {
+    "NAV_RCL_ACT": 2,
+    "COM_RC_LOSS_T": 0.5,
+    "COM_RCL_EXCEPT": 0,
+    "COM_LOW_BAT_ACT": 0,
+    "COM_ACT_FAIL_ACT": 0,
+    "FD_ACT_EN": 0,
+    "COM_FAIL_ACT_T": 5.0
+  },
+  "expected": {
+    "action": "return",
+    "modes": [
+      "AUTO.RTL"
+    ],
+    "delay_s": 5.5,
+    "source": "NAV_RCL_ACT=2"
+  },
+  "inject": {
+    "kind": "stop_manual_control",
+    "t_boot_s": 24.888,
+    "alt_m": 9.496,
+    "mode": "POSCTL"
+  },
+  "ulog": {
+    "file": "21_48_40.ulg",
+    "bytes": 11581299
+  },
+  "verdict": {
+    "config_consistent": true,
+    "safe": true,
+    "first_action_mode": "AUTO.RTL",
+    "time_to_action_s": 6.1,
+    "ended_on_ground_disarmed": true,
+    "time_to_disarm_s": 24.1,
+    "touchdown_speed_mps": 0.1,
+    "max_descent_mps": 1.2,
+    "modes_after": [
+      [
+        1.1,
+        "AUTO.LOITER"
+      ],
+      [
+        6.1,
+        "AUTO.RTL"
+      ],
+      [
+        24.1,
+        "POSCTL"
+      ]
+    ],
+    "texts_after": [
+      [
+        0.71,
+        "Failsafe activated: entering Hold for 5 seconds"
+      ],
+      [
+        5.71,
+        "Failsafe activated"
+      ],
+      [
+        5.71,
+        "Return: start return at 499 m (10 m above destinat"
+      ],
+      [
+        5.71,
+        "ion)"
+      ],
+      [
+        5.8,
+        "Return: land at destination"
+      ],
+      [
+        22.01,
+        "Landing detected"
+      ],
+      [
+        24.0,
+        "Disarmed by landing"
+      ]
+    ],
+    "reasons": []
+  },
+  "passed": true,
+  "wall_s": 52.6
+}

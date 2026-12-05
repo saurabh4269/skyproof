@@ -1,0 +1,4 @@
+{"error": null, "event": "scenario", "passed": true, "scenario": "rc-loss-position", "ts": "2026-12-06T03:19:32+0530"}
+{"error": null, "event": "scenario", "passed": false, "scenario": "gps-loss-mission", "ts": "2026-12-06T03:20:46+0530"}
+{"error": null, "event": "scenario", "passed": false, "scenario": "battery-critical-mission", "ts": "2026-12-06T03:23:49+0530"}
+{"error": null, "event": "scenario", "passed": false, "scenario": "motor-out-hover", "ts": "2026-12-06T03:25:13+0530"}

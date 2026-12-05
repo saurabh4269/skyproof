@@ -34,7 +34,7 @@ class Simulator(Protocol):
 
 # PX4 custom mode decoding (px4_custom_mode.h): main mode in byte 2, sub mode in byte 3.
 _MAIN = {1: "MANUAL", 2: "ALTCTL", 3: "POSCTL", 4: "AUTO", 5: "ACRO", 6: "OFFBOARD", 7: "STABILIZED", 8: "RATTITUDE"}
-_AUTO_SUB = {1: "READY", 2: "TAKEOFF", 3: "LOITER", 4: "MISSION", 5: "RTL", 6: "LAND", 7: "RTGS", 8: "FOLLOW", 9: "PRECLAND", 10: "VTOL_TAKEOFF"}
+_AUTO_SUB = {1: "READY", 2: "TAKEOFF", 3: "LOITER", 4: "MISSION", 5: "RTL", 6: "LAND", 7: "RTGS", 8: "FOLLOW", 9: "PRECLAND", 10: "VTOL_TAKEOFF", 19: "GUIDED_COURSE", 20: "DESCEND"}
 _SET_MODE = {  # name -> (main, sub)
     "POSCTL": (3, 0), "ALTCTL": (2, 0), "LOITER": (4, 3), "MISSION": (4, 4), "RTL": (4, 5), "LAND": (4, 6), "TAKEOFF": (4, 2),
 }
