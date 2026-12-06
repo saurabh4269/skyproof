@@ -1,0 +1,12 @@
+# Which SIE model does each job in the skyproof loop. One profile per SIE backend.
+# All ids are SIE model ids from github.com/superlinked/sie packages/sie_server/models.
+self_hosted:   # sie-server on a CPU box: small models that load and run in seconds
+  embed: intfloat/e5-base-v2              # dense retrieval over PX4 parameter docs
+  rerank: BAAI/bge-reranker-base          # cross-encoder rerank of the shortlist
+  decide: convaiinnovations/laya-typed-decisions  # typed decisions: flight outcome, protective action, what a param value does
+  extract: fastino/gliner2-base-v1        # structured facts from flight events
+serverless:    # SIE Serverless (console.superlinked.com): bigger models, same jobs
+  embed: Qwen/Qwen3-Embedding-4B
+  rerank: Qwen/Qwen3-Reranker-4B
+  decide: convaiinnovations/laya-typed-decisions
+  extract: fastino/gliner2-large-v1

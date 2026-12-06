@@ -8,3 +8,6 @@ PX4-Autopilot/
 *.ulg
 flight.ulg
 work/
+.cache/
+.sie_key
+.env

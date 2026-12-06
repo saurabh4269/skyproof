@@ -57,7 +57,31 @@ def main(argv: list[str] | None = None) -> int:
     dg.add_argument("--px4", type=Path, default=Path("PX4-Autopilot"))
     dg.add_argument("--top-k", type=int, default=5)
     dg.add_argument("--all", action="store_true", help="also scenarios that passed")
+    ev = sub.add_parser("eval-sie", help="measure every SIE step on labelled data (BM25 shown as the no-SIE baseline)")
+    ev.add_argument("--sie", choices=["self_hosted", "serverless"], help="force a backend (default: SIE_BASE_URL, else key)")
+    ev.add_argument("--px4", type=Path, default=Path("PX4-Autopilot"))
+    ev.add_argument("--runs", type=Path, nargs="*", default=[Path("results/2026-12-06_firmware-defaults"), Path("results/2026-12-06_patched")])
     args = parser.parse_args(argv)
+
+    if args.cmd == "eval-sie":
+        from .evaluate import evaluate, to_markdown
+        from .sie_client import REPO, SIEUnavailable, connect
+        from .sie_steps import SIE
+
+        try:
+            client, backend = connect(args.sie)
+        except SIEUnavailable as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
+        print(f"SIE backend: {backend.kind} ({backend.where}); models: {backend.models}")
+        out_base = REPO / "results" / f"sie_eval_{backend.kind}"
+        sie = SIE(client, backend, log_path=Path(str(out_base) + "_calls.jsonl"))
+        e = evaluate(sie, args.px4, REPO, args.runs)
+        Path(str(out_base) + ".json").write_text(json.dumps(e, indent=2, default=str))
+        md = to_markdown(e)
+        Path(str(out_base) + ".md").write_text(md)
+        print(md)
+        return 0
 
     if args.cmd == "diagnose":
         from dotenv import load_dotenv

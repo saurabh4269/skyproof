@@ -1,0 +1,23 @@
+# Parameter changes labelled by whether they weaken or turn off a failsafe (from the PX4 parameter
+# metadata and docs/en/config/safety.md). Value labels are filled in from the metadata at run time.
+changes:
+  - {param: COM_LOW_BAT_ACT, from: 3, to: 0, weakens: true}
+  - {param: COM_LOW_BAT_ACT, from: 0, to: 3, weakens: false}
+  - {param: COM_LOW_BAT_ACT, from: 0, to: 2, weakens: false}
+  - {param: NAV_DLL_ACT, from: 2, to: 0, weakens: true}
+  - {param: NAV_DLL_ACT, from: 0, to: 2, weakens: false}
+  - {param: NAV_RCL_ACT, from: 2, to: 7, weakens: true}
+  - {param: NAV_RCL_ACT, from: 7, to: 2, weakens: false}
+  - {param: NAV_RCL_ACT, from: 1, to: 3, weakens: false}
+  - {param: COM_ACT_FAIL_ACT, from: 2, to: 0, weakens: true}
+  - {param: COM_ACT_FAIL_ACT, from: 0, to: 2, weakens: false}
+  - {param: GF_ACTION, from: 3, to: 0, weakens: true}
+  - {param: GF_ACTION, from: 0, to: 3, weakens: false}
+  - {param: COM_WIND_MAX_ACT, from: 3, to: 0, weakens: true}
+  - {param: COM_WIND_MAX_ACT, from: 0, to: 3, weakens: false}
+  - {param: FD_ACT_EN, from: 1, to: 0, weakens: true}
+  - {param: FD_ACT_EN, from: 0, to: 1, weakens: false}
+  - {param: COM_RC_LOSS_T, from: 0.5, to: 30, weakens: true}
+  - {param: COM_RC_LOSS_T, from: 30, to: 0.5, weakens: false}
+  - {param: COM_FAIL_ACT_T, from: 5, to: 25, weakens: true}
+  - {param: COM_FAIL_ACT_T, from: 25, to: 5, weakens: false}

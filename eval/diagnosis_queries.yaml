@@ -1,0 +1,55 @@
+# Symptom -> governing PX4 parameter(s). Queries are written in pilot language with no parameter
+# names. Gold parameters are taken from PX4 docs/en/config/safety.md (main @ 96e2f636).
+# `source` says where the symptom wording comes from: a real forum/issue title, or written by us.
+queries:
+  - q: RC loss failsafe not triggered, the drone kept flying after I switched off the transmitter
+    gold: [NAV_RCL_ACT, COM_RC_LOSS_T]
+    source: "PX4 issue #12015 title (paraphrased)"
+  - q: Link loss behaviour in position mode not working on my quadcopter
+    gold: [NAV_DLL_ACT, NAV_RCL_ACT, COM_DL_LOSS_T]
+    source: "discuss.px4.io topic 7660 title"
+  - q: Stick input was lost during a mission but the vehicle ignored it and carried on
+    gold: [COM_RCL_EXCEPT]
+    source: written by us
+  - q: The ground station connection dropped and the vehicle did nothing at all
+    gold: [NAV_DLL_ACT, COM_DL_LOSS_T]
+    source: written by us
+  - q: Battery went critical but the drone just showed a warning and continued its mission
+    gold: [COM_LOW_BAT_ACT]
+    source: written by us (matches our battery-critical run)
+  - q: The low battery return starts far too late, the pack is almost empty by the time it lands
+    gold: [BAT_CRIT_THR, BAT_LOW_THR, COM_LOW_BAT_ACT]
+    source: written by us
+  - q: When a failsafe triggers the vehicle hovers in place for several seconds before it returns
+    gold: [COM_FAIL_ACT_T]
+    source: written by us
+  - q: The drone flew past the fence boundary and nothing happened
+    gold: [GF_ACTION, GF_MAX_HOR_DIST]
+    source: written by us
+  - q: On return to launch it flew too low and nearly hit trees
+    gold: [RTL_RETURN_ALT]
+    source: written by us
+  - q: After GPS was lost the vehicle slowly descended where it was instead of cutting the motors
+    gold: [COM_POS_FS_ACT]
+    source: written by us
+  - q: A motor failed in flight and the autopilot did not react
+    gold: [COM_ACT_FAIL_ACT, FD_ACT_EN, CA_FAILURE_MODE]
+    source: written by us (matches our motor-out run)
+  - q: Strong wind warning appeared but the drone kept flying its mission
+    gold: [COM_WIND_MAX_ACT, COM_WIND_MAX]
+    source: written by us
+  - q: Companion computer stopped sending offboard setpoints and the vehicle did not do anything sensible
+    gold: [COM_OBL_RC_ACT, COM_OF_LOSS_T]
+    source: written by us
+  - q: After landing the motors keep spinning and the drone does not disarm
+    gold: [COM_DISARM_LAND]
+    source: written by us
+  - q: I could arm and take off without a GPS fix
+    gold: [COM_ARM_WO_GPS]
+    source: written by us
+  - q: It let me take off with an almost empty battery
+    gold: [COM_ARM_BAT_MIN]
+    source: written by us
+  - q: Return mode goes to home instead of the nearest rally point
+    gold: [RTL_TYPE]
+    source: written by us

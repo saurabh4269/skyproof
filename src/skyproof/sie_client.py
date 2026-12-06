@@ -1,35 +1,81 @@
-"""SIE client setup. Works with SIE Serverless (SIE_API_KEY) or SIE Cluster/Local (SIE_BASE_URL).
+"""SIE connection. SIE is required: there is no silent fallback.
 
-Mirrors the setup used in the Superlinked cookbook recipes.
+Backend selection, in order:
+  1. --sie self_hosted, or SIE_BASE_URL set  -> a self-hosted sie-server (e.g. http://127.0.0.1:8080)
+  2. --sie serverless, or an API key         -> SIE Serverless. Key from SIE_API_KEY, or from the file
+     named by SIE_API_KEY_FILE, or from `.sie_key` next to the repo. The key is never printed or logged.
 """
 
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
+import yaml
 from dotenv import load_dotenv
 from sie_sdk import SIEClient
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+class SIEUnavailable(RuntimeError):
+    pass
 
 
 @dataclass(frozen=True)
 class Models:
-    embed: str = "Qwen/Qwen3-Embedding-4B"
-    rerank: str = "Qwen/Qwen3-Reranker-4B"
+    embed: str
+    rerank: str
+    decide: str
+    extract: str
 
 
-def load_models() -> Models:
-    return Models(
-        embed=os.environ.get("SKYPROOF_EMBED_MODEL", Models.embed),
-        rerank=os.environ.get("SKYPROOF_RERANK_MODEL", Models.rerank),
-    )
+@dataclass(frozen=True)
+class Backend:
+    kind: str          # self_hosted | serverless
+    where: str         # URL, or "SIE Serverless"
+    models: Models
 
 
-def make_client(timeout_s: float = 300.0) -> SIEClient:
-    """Build an SIE client from the environment (or a .env file)."""
-    load_dotenv()
-    api_key = os.environ.get("SIE_API_KEY", "").strip()
+def _api_key() -> str:
+    key = os.environ.get("SIE_API_KEY", "").strip()
+    if key:
+        return key
+    for p in (os.environ.get("SIE_API_KEY_FILE", ""), str(REPO.parent / ".sie_key"), str(REPO / ".sie_key")):
+        if p and Path(p).is_file():
+            key = Path(p).read_text(encoding="utf-8").strip()
+            if key:
+                return key
+    return ""
+
+
+def load_models(kind: str, path: Path = REPO / "sie_models.yaml") -> Models:
+    profile = yaml.safe_load(path.read_text(encoding="utf-8"))[kind]
+    return Models(**{k: os.environ.get(f"SKYPROOF_{k.upper()}_MODEL", v) for k, v in profile.items()})
+
+
+def connect(prefer: str | None = None, timeout_s: float = 900.0) -> tuple[SIEClient, Backend]:
+    """Return a client and a description of the backend. Raises SIEUnavailable, never falls back."""
+    load_dotenv(REPO / ".env")
     base_url = os.environ.get("SIE_BASE_URL", "").strip()
-    if not api_key and not base_url:
-        raise RuntimeError("Set SIE_API_KEY (SIE Serverless) or SIE_BASE_URL (SIE Cluster/Local) in .env")
-    return SIEClient(base_url=base_url or None, api_key=api_key or None, timeout_s=timeout_s)
+    key = _api_key()
+    kind = prefer or ("self_hosted" if base_url else "serverless" if key else "")
+    if kind == "self_hosted":
+        if not base_url:
+            raise SIEUnavailable("--sie self_hosted needs SIE_BASE_URL (e.g. http://127.0.0.1:8080)")
+        import httpx
+
+        try:
+            httpx.get(base_url.rstrip("/") + "/readyz", timeout=5).raise_for_status()
+        except Exception as exc:
+            raise SIEUnavailable(f"self-hosted SIE at {base_url} is not ready: {exc}") from exc
+        return SIEClient(base_url=base_url, timeout_s=timeout_s), Backend(kind, base_url, load_models(kind))
+    if kind == "serverless":
+        if not key:
+            raise SIEUnavailable("SIE Serverless needs SIE_API_KEY, SIE_API_KEY_FILE or a .sie_key file")
+        return SIEClient(api_key=key, timeout_s=timeout_s), Backend(kind, "SIE Serverless", load_models(kind))
+    raise SIEUnavailable(
+        "skyproof needs SIE. Set SIE_BASE_URL for a self-hosted sie-server (pip install 'sie-server[local]' && "
+        "sie-server serve), or provide an SIE Serverless key (console.superlinked.com)."
+    )
