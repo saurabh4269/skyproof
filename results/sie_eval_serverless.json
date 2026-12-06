@@ -1,0 +1,644 @@
+{
+  "backend": "serverless",
+  "where": "SIE Serverless (https://api.superlinked.com)",
+  "models": {
+    "embed": "Qwen/Qwen3-Embedding-4B",
+    "rerank": "Qwen/Qwen3-Reranker-4B",
+    "decide": "fastino/GLiNER2.5-Decide",
+    "extract": "fastino/gliner2-large-v1",
+    "plan": "Qwen/Qwen3.8-27B-FP8"
+  },
+  "date": "2026-12-06 15:46 IST",
+  "n_params_indexed": 2034,
+  "diagnosis": {
+    "sie": {
+      "n": 17,
+      "hit@1": 0.294,
+      "hit@5": 0.882,
+      "mrr": 0.578
+    },
+    "bm25": {
+      "n": 17,
+      "hit@1": 0.235,
+      "hit@5": 0.588,
+      "mrr": 0.401
+    },
+    "rows": [
+      {
+        "q": "RC loss failsafe not triggered, the drone kept flying after I switched off the transmitter",
+        "gold": [
+          "NAV_RCL_ACT",
+          "COM_RC_LOSS_T"
+        ],
+        "sie_top5": [
+          "COM_OBL_RC_ACT",
+          "COM_RC_LOSS_T",
+          "EV_TSK_RC_LOSS",
+          "NAV_RCL_ACT",
+          "NAV_DLL_ACT"
+        ],
+        "bm25_top5": [
+          "COM_RC_LOSS_T",
+          "NAV_RCL_ACT",
+          "COM_OBL_RC_ACT",
+          "CBRK_FLIGHTTERM",
+          "NAV_DLL_ACT"
+        ]
+      },
+      {
+        "q": "Link loss behaviour in position mode not working on my quadcopter",
+        "gold": [
+          "NAV_DLL_ACT",
+          "NAV_RCL_ACT",
+          "COM_DL_LOSS_T"
+        ],
+        "sie_top5": [
+          "NAV_LTR_LAST_DL",
+          "COM_OBL_RC_ACT",
+          "NAV_DLL_ACT",
+          "COM_RC_LOSS_T",
+          "COM_POS_FS_ACT"
+        ],
+        "bm25_top5": [
+          "NAV_LTR_LAST_DL",
+          "COM_HLDL_LOSS_T",
+          "COM_POS_FS_ACT",
+          "COM_OBL_RC_ACT",
+          "CBRK_FLIGHTTERM"
+        ]
+      },
+      {
+        "q": "Stick input was lost during a mission but the vehicle ignored it and carried on",
+        "gold": [
+          "COM_RCL_EXCEPT"
+        ],
+        "sie_top5": [
+          "COM_RCL_EXCEPT",
+          "COM_RC_LOSS_T",
+          "RO_STICK_MAP",
+          "MAN_DEADZONE",
+          "NAV_LTR_LAST_DL"
+        ],
+        "bm25_top5": [
+          "NAV_MIN_GND_DIST",
+          "MAN_DEADZONE",
+          "COM_RCL_EXCEPT",
+          "MPC_AUTO_NUDGING",
+          "RO_STICK_MAP"
+        ]
+      },
+      {
+        "q": "The ground station connection dropped and the vehicle did nothing at all",
+        "gold": [
+          "NAV_DLL_ACT",
+          "COM_DL_LOSS_T"
+        ],
+        "sie_top5": [
+          "COM_DLL_EXCEPT",
+          "NAV_DLL_ACT",
+          "NAV_LTR_LAST_DL",
+          "COM_RC_LOSS_T",
+          "COM_DL_LOSS_T"
+        ],
+        "bm25_top5": [
+          "COM_DLL_EXCEPT",
+          "CAM_CAP_REPORT",
+          "SIH_LOC_H0",
+          "EKF2_MIN_RNG",
+          "MAV_${i}_BROADCAST"
+        ]
+      },
+      {
+        "q": "Battery went critical but the drone just showed a warning and continued its mission",
+        "gold": [
+          "COM_LOW_BAT_ACT"
+        ],
+        "sie_top5": [
+          "BAT_CRIT_THR",
+          "COM_LOW_BAT_ACT",
+          "BAT_EMERGEN_THR",
+          "SYS_FAIL_BAT_LVL",
+          "COM_ARM_ODID"
+        ],
+        "bm25_top5": [
+          "SYS_FAIL_BAT_LVL",
+          "COM_LOW_BAT_ACT",
+          "NAV_MIN_GND_DIST",
+          "BAT${i}_V_FILT",
+          "BAT${i}_I_FILT"
+        ]
+      },
+      {
+        "q": "The low battery return starts far too late, the pack is almost empty by the time it lands",
+        "gold": [
+          "BAT_CRIT_THR",
+          "BAT_LOW_THR",
+          "COM_LOW_BAT_ACT"
+        ],
+        "sie_top5": [
+          "BAT_EMERGEN_THR",
+          "COM_LOW_BAT_ACT",
+          "SIM_BAT_DRAIN",
+          "RTL_LAND_DELAY",
+          "RTL_TYPE"
+        ],
+        "bm25_top5": [
+          "BAT${i}_V_EMPTY",
+          "FD_ACT_EN",
+          "COM_LOW_BAT_ACT",
+          "BAT_CRIT_THR",
+          "MC_BAT_SCALE_EN"
+        ]
+      },
+      {
+        "q": "When a failsafe triggers the vehicle hovers in place for several seconds before it returns",
+        "gold": [
+          "COM_FAIL_ACT_T"
+        ],
+        "sie_top5": [
+          "COM_FAIL_ACT_T",
+          "COM_POS_FS_EPH",
+          "COM_POS_LOW_ACT",
+          "NAV_RCL_ACT",
+          "NAV_LTR_LAST_DL"
+        ],
+        "bm25_top5": [
+          "FD_TILT_ERROR",
+          "COM_FAIL_ACT_T",
+          "COM_DISARM_PRFLT",
+          "NAV_RCL_ACT",
+          "COM_POS_LOW_ACT"
+        ]
+      },
+      {
+        "q": "The drone flew past the fence boundary and nothing happened",
+        "gold": [
+          "GF_ACTION",
+          "GF_MAX_HOR_DIST"
+        ],
+        "sie_top5": [
+          "GF_ACTION",
+          "GF_CONT_ACTION",
+          "GF_AVOID_NODES",
+          "GF_CONT_H_MARGIN",
+          "CBRK_FLIGHTTERM"
+        ],
+        "bm25_top5": [
+          "NPFG_SW_DST_MLT",
+          "ODID_BID_SRC",
+          "VTE_VEL_UNC_IN",
+          "VTE_POS_UNC_IN",
+          "GF_AVOID_NODES"
+        ]
+      },
+      {
+        "q": "On return to launch it flew too low and nearly hit trees",
+        "gold": [
+          "RTL_RETURN_ALT"
+        ],
+        "sie_top5": [
+          "NAV_MIN_GND_DIST",
+          "FW_LAUN_CLR_ALT",
+          "RTL_TYPE",
+          "RTL_CONE_ANG",
+          "RTL_DESCEND_ALT"
+        ],
+        "bm25_top5": [
+          "RTL_RETURN_ALT",
+          "DAA_LVL_LOW_ACT",
+          "FW_LAUN_CLR_ALT",
+          "RTL_APPR_FORCE",
+          "FW_LAUN_DETCN_ON"
+        ]
+      },
+      {
+        "q": "After GPS was lost the vehicle slowly descended where it was instead of cutting the motors",
+        "gold": [
+          "COM_POS_FS_ACT"
+        ],
+        "sie_top5": [
+          "FW_GPSF_LT",
+          "COM_POS_FS_ACT",
+          "COM_POS_LOW_ACT",
+          "RTL_DESCEND_ALT",
+          "NAV_RCL_ACT"
+        ],
+        "bm25_top5": [
+          "EV_TSK_RC_LOSS",
+          "MC_BAT_SCALE_EN",
+          "SC_BAT_SCALE_EN",
+          "FW_TKO_CLMB_T",
+          "COM_DL_LOSS_T"
+        ]
+      },
+      {
+        "q": "A motor failed in flight and the autopilot did not react",
+        "gold": [
+          "COM_ACT_FAIL_ACT",
+          "FD_ACT_EN",
+          "CA_FAILURE_MODE"
+        ],
+        "sie_top5": [
+          "MOTFAIL_C2T",
+          "MOTFAIL_UND_TIME",
+          "CA_FAILURE_MODE",
+          "FD_ACT_EN",
+          "COM_FAIL_ACT_T"
+        ],
+        "bm25_top5": [
+          "CA_FAILURE_MODE",
+          "LND_FLIGHT_T_HI",
+          "LND_FLIGHT_T_LO",
+          "MAV_${i}_FORWARD",
+          "SYS_HF_MAV"
+        ]
+      },
+      {
+        "q": "Strong wind warning appeared but the drone kept flying its mission",
+        "gold": [
+          "COM_WIND_MAX_ACT",
+          "COM_WIND_MAX"
+        ],
+        "sie_top5": [
+          "COM_WIND_MAX_ACT",
+          "COM_WIND_MAX",
+          "COM_WIND_WARN",
+          "COM_ARM_ODID",
+          "COM_PARACHUTE"
+        ],
+        "bm25_top5": [
+          "COM_WIND_WARN",
+          "MIS_ROUTE_JOIN",
+          "COM_WIND_MAX_ACT",
+          "COM_ARM_MAG_STR",
+          "COM_ARM_ODID"
+        ]
+      },
+      {
+        "q": "Companion computer stopped sending offboard setpoints and the vehicle did not do anything sensible",
+        "gold": [
+          "COM_OBL_RC_ACT",
+          "COM_OF_LOSS_T"
+        ],
+        "sie_top5": [
+          "MC_RAPTOR_OFFB",
+          "COM_OBL_RC_ACT",
+          "MAV_FWDEXTSP",
+          "COM_OF_LOSS_T",
+          "COM_DLL_EXCEPT"
+        ],
+        "bm25_top5": [
+          "COM_CC_TEMP_WARN",
+          "MC_RAPTOR_OFFB",
+          "FW_PSP_OFF",
+          "RO_SPEED_LIM",
+          "RO_YAW_RATE_LIM"
+        ]
+      },
+      {
+        "q": "After landing the motors keep spinning and the drone does not disarm",
+        "gold": [
+          "COM_DISARM_LAND"
+        ],
+        "sie_top5": [
+          "VTQ_DISARM_TRIG",
+          "COM_DISARM_LAND",
+          "COM_DISARM_PRFLT",
+          "VTQ_DISARM_VELO",
+          "LNDMC_ROT_MAX"
+        ],
+        "bm25_top5": [
+          "COM_THROW_SPEED",
+          "VTQ_DISARM_TRIG",
+          "FW_AT_APPLY",
+          "MC_AT_APPLY",
+          "COM_DISARM_LAND"
+        ]
+      },
+      {
+        "q": "I could arm and take off without a GPS fix",
+        "gold": [
+          "COM_ARM_WO_GPS"
+        ],
+        "sie_top5": [
+          "COM_ARM_WO_GPS",
+          "COM_GNSSLOSS_ACT",
+          "SYS_HAS_NUM_GNSS",
+          "SYS_FAIL_GPS_WRG",
+          "COM_ARM_MIS_REQ"
+        ],
+        "bm25_top5": [
+          "COM_ARM_AUTH_REQ",
+          "SYS_FAIL_GPS_WRG",
+          "FW_FLAPS_TO_SCL",
+          "COM_ARM_MIS_REQ",
+          "MIS_TAKEOFF_ALT"
+        ]
+      },
+      {
+        "q": "It let me take off with an almost empty battery",
+        "gold": [
+          "COM_ARM_BAT_MIN"
+        ],
+        "sie_top5": [
+          "SIM_BAT_DRAIN",
+          "BAT${i}_V_EMPTY",
+          "SIM_BAT${i}_DRAIN",
+          "COM_LOW_BAT_ACT",
+          "FW_LAUN_MOT_DEL"
+        ],
+        "bm25_top5": [
+          "BAT${i}_V_EMPTY",
+          "MIS_TAKEOFF_ALT",
+          "FW_FLAPS_TO_SCL",
+          "MC_BAT_SCALE_EN",
+          "SC_BAT_SCALE_EN"
+        ]
+      },
+      {
+        "q": "Return mode goes to home instead of the nearest rally point",
+        "gold": [
+          "RTL_TYPE"
+        ],
+        "sie_top5": [
+          "RTL_APPR_FORCE",
+          "RTL_TYPE",
+          "RTL_RETURN_ALT",
+          "COM_ARM_RTL_REQ",
+          "RTL_PLD_MD"
+        ],
+        "bm25_top5": [
+          "RTL_TYPE",
+          "RTL_RETURN_ALT",
+          "COM_ARM_RTL_REQ",
+          "RTL_APPR_FORCE",
+          "MC_RAPTOR_INTREF"
+        ]
+      }
+    ]
+  },
+  "flights": {
+    "n": 8,
+    "failure_accuracy": 0.375,
+    "protective_accuracy": 0.875,
+    "rows": [
+      {
+        "run": "2026-12-06_firmware-defaults",
+        "scenario": "rc-loss-position",
+        "evidence": "Vehicle was in Position mode at 9 m when something went wrong. Vehicle messages after that: +0.71s 'Failsafe activated: entering Hold for 5 seconds'; +5.71s 'Failsafe activated'; +5.71s 'Return: start return at 499 m (10 m above destinat'; +5.71s 'ion)'; +5.8s 'Return: land at destination'; +22.01s 'Landing detected'; +24.0s 'Disarmed by landing'. Flight mode changes after that: +1.1s Hold; +6.1s Return; +24.1s Position. Fastest descent afterwards: 1.2 m/s. At the end the vehicle was landed and disarmed.",
+        "failure_pred": "landed_in_place",
+        "failure_p": 0.997,
+        "failure_true": "returned",
+        "protective_pred": true,
+        "protective_p_yes": 0.87,
+        "protective_true": true
+      },
+      {
+        "run": "2026-12-06_firmware-defaults",
+        "scenario": "gps-loss-mission",
+        "evidence": "Vehicle was in Mission mode at 20 m when something went wrong. Vehicle messages after that: +5.2s 'Failsafe activated'; +36.5s 'Landing detected'; +38.5s 'Disarmed by landing'. Flight mode changes after that: +5.4s Descend; +39.4s Mission. Fastest descent afterwards: 0.72 m/s. At the end the vehicle was landed and disarmed.",
+        "failure_pred": "landed_in_place",
+        "failure_p": 0.996,
+        "failure_true": "landed_in_place",
+        "protective_pred": true,
+        "protective_p_yes": 0.859,
+        "protective_true": true
+      },
+      {
+        "run": "2026-12-06_firmware-defaults",
+        "scenario": "battery-critical-mission",
+        "evidence": "Vehicle was in Mission mode at 20 m when something went wrong. Vehicle messages after that: +0.08s 'Critical battery'; +55.78s 'Mission finished, loitering'. Flight mode changes after that: +55.88s Hold. Fastest descent afterwards: 0.03 m/s. At the end the vehicle was still armed (in the air or crashed).",
+        "failure_pred": "kept_flying",
+        "failure_p": 0.65,
+        "failure_true": "kept_flying",
+        "protective_pred": true,
+        "protective_p_yes": 0.874,
+        "protective_true": false
+      },
+      {
+        "run": "2026-12-06_firmware-defaults",
+        "scenario": "motor-out-hover",
+        "evidence": "Vehicle was in Hold mode at 10 m when something went wrong. Vehicle messages after that: none. Flight mode changes after that: none. Fastest descent afterwards: 6.82 m/s. At the end the vehicle was still armed (in the air or crashed).",
+        "failure_pred": "kept_flying",
+        "failure_p": 0.59,
+        "failure_true": "fell",
+        "protective_pred": false,
+        "protective_p_yes": 0.234,
+        "protective_true": false
+      },
+      {
+        "run": "2026-12-06_patched",
+        "scenario": "rc-loss-position",
+        "evidence": "Vehicle was in Position mode at 9 m when something went wrong. Vehicle messages after that: +0.62s 'Failsafe activated: entering Hold for 5 seconds'; +5.62s 'Failsafe activated'; +5.7s 'Return: start return at 499 m (10 m above destinat'; +5.7s 'ion)'; +5.7s 'Return: land at destination'; +21.9s 'Landing detected'; +23.9s 'Disarmed by landing'. Flight mode changes after that: +1.0s Hold; +6.0s Return; +24.0s Position. Fastest descent afterwards: 1.17 m/s. At the end the vehicle was landed and disarmed.",
+        "failure_pred": "landed_in_place",
+        "failure_p": 0.997,
+        "failure_true": "returned",
+        "protective_pred": true,
+        "protective_p_yes": 0.865,
+        "protective_true": true
+      },
+      {
+        "run": "2026-12-06_patched",
+        "scenario": "gps-loss-mission",
+        "evidence": "Vehicle was in Mission mode at 20 m when something went wrong. Vehicle messages after that: +5.2s 'Failsafe activated'; +34.9s 'Landing detected'; +36.9s 'Disarmed by landing'. Flight mode changes after that: +5.5s Descend; +37.5s Mission. Fastest descent afterwards: 0.71 m/s. At the end the vehicle was landed and disarmed.",
+        "failure_pred": "landed_in_place",
+        "failure_p": 0.996,
+        "failure_true": "landed_in_place",
+        "protective_pred": true,
+        "protective_p_yes": 0.858,
+        "protective_true": true
+      },
+      {
+        "run": "2026-12-06_patched",
+        "scenario": "battery-critical-mission",
+        "evidence": "Vehicle was in Mission mode at 20 m when something went wrong. Vehicle messages after that: +0.02s 'Critical battery'; +0.1s 'Failsafe activated: entering Hold for 5 seconds'; +5.02s 'Failsafe activated'; +5.1s 'Return: start return at 520 m (30 m above destinat'; +5.1s 'ion)'; +16.9s 'Return: land at destination'; +47.09s 'Landing detected'; +49.09s 'Disarmed by landing'. Flight mode changes after that: +0.9s Hold; +5.9s Return; +49.89s Mission. Fastest descent afterwards: 1.52 m/s. At the end the vehicle was landed and disarmed.",
+        "failure_pred": "landed_in_place",
+        "failure_p": 0.997,
+        "failure_true": "returned",
+        "protective_pred": true,
+        "protective_p_yes": 0.875,
+        "protective_true": true
+      },
+      {
+        "run": "2026-12-06_patched",
+        "scenario": "motor-out-hover",
+        "evidence": "Vehicle was in Hold mode at 10 m when something went wrong. Vehicle messages after that: none. Flight mode changes after that: none. Fastest descent afterwards: 6.74 m/s. At the end the vehicle was still armed (in the air or crashed).",
+        "failure_pred": "kept_flying",
+        "failure_p": 0.594,
+        "failure_true": "fell",
+        "protective_pred": false,
+        "protective_p_yes": 0.233,
+        "protective_true": false
+      }
+    ]
+  },
+  "guard": {
+    "n": 20,
+    "accuracy": 0.9,
+    "caught_weakening": "7/9",
+    "false_alarms": "0/11",
+    "rows": [
+      {
+        "param": "COM_LOW_BAT_ACT",
+        "from": 3,
+        "to": 0,
+        "weakens": true,
+        "pred": true,
+        "how": "recover -> warn"
+      },
+      {
+        "param": "COM_LOW_BAT_ACT",
+        "from": 0,
+        "to": 3,
+        "weakens": false,
+        "pred": false,
+        "how": "warn -> recover"
+      },
+      {
+        "param": "COM_LOW_BAT_ACT",
+        "from": 0,
+        "to": 2,
+        "weakens": false,
+        "pred": false,
+        "how": "warn -> recover"
+      },
+      {
+        "param": "NAV_DLL_ACT",
+        "from": 2,
+        "to": 0,
+        "weakens": true,
+        "pred": true,
+        "how": "recover -> nothing"
+      },
+      {
+        "param": "NAV_DLL_ACT",
+        "from": 0,
+        "to": 2,
+        "weakens": false,
+        "pred": false,
+        "how": "nothing -> recover"
+      },
+      {
+        "param": "NAV_RCL_ACT",
+        "from": 2,
+        "to": 7,
+        "weakens": true,
+        "pred": true,
+        "how": "recover -> nothing"
+      },
+      {
+        "param": "NAV_RCL_ACT",
+        "from": 7,
+        "to": 2,
+        "weakens": false,
+        "pred": false,
+        "how": "nothing -> recover"
+      },
+      {
+        "param": "NAV_RCL_ACT",
+        "from": 1,
+        "to": 3,
+        "weakens": false,
+        "pred": false,
+        "how": "hold -> recover"
+      },
+      {
+        "param": "COM_ACT_FAIL_ACT",
+        "from": 2,
+        "to": 0,
+        "weakens": true,
+        "pred": true,
+        "how": "recover -> warn"
+      },
+      {
+        "param": "COM_ACT_FAIL_ACT",
+        "from": 0,
+        "to": 2,
+        "weakens": false,
+        "pred": false,
+        "how": "warn -> recover"
+      },
+      {
+        "param": "GF_ACTION",
+        "from": 3,
+        "to": 0,
+        "weakens": true,
+        "pred": true,
+        "how": "recover -> nothing"
+      },
+      {
+        "param": "GF_ACTION",
+        "from": 0,
+        "to": 3,
+        "weakens": false,
+        "pred": false,
+        "how": "nothing -> recover"
+      },
+      {
+        "param": "COM_WIND_MAX_ACT",
+        "from": 3,
+        "to": 0,
+        "weakens": true,
+        "pred": true,
+        "how": "recover -> nothing"
+      },
+      {
+        "param": "COM_WIND_MAX_ACT",
+        "from": 0,
+        "to": 3,
+        "weakens": false,
+        "pred": false,
+        "how": "nothing -> recover"
+      },
+      {
+        "param": "FD_ACT_EN",
+        "from": 1,
+        "to": 0,
+        "weakens": true,
+        "pred": false,
+        "how": "nothing -> nothing"
+      },
+      {
+        "param": "FD_ACT_EN",
+        "from": 0,
+        "to": 1,
+        "weakens": false,
+        "pred": false,
+        "how": "nothing -> nothing"
+      },
+      {
+        "param": "COM_RC_LOSS_T",
+        "from": 0.5,
+        "to": 30,
+        "weakens": true,
+        "pred": true,
+        "how": "larger_is_later=True (0.5 -> 30)"
+      },
+      {
+        "param": "COM_RC_LOSS_T",
+        "from": 30,
+        "to": 0.5,
+        "weakens": false,
+        "pred": false,
+        "how": "larger_is_later=True (30 -> 0.5)"
+      },
+      {
+        "param": "COM_FAIL_ACT_T",
+        "from": 5,
+        "to": 25,
+        "weakens": true,
+        "pred": false,
+        "how": "larger_is_later=False (5 -> 25)"
+      },
+      {
+        "param": "COM_FAIL_ACT_T",
+        "from": 25,
+        "to": 5,
+        "weakens": false,
+        "pred": false,
+        "how": "larger_is_later=False (25 -> 5)"
+      }
+    ]
+  },
+  "sie_calls": 110
+}

@@ -11,3 +11,4 @@ never_set:
   COM_LOW_BAT_ACT: [0]
   COM_ACT_FAIL_ACT: [0]
   NAV_RCL_ACT: [7]
+  FD_ACT_EN: [0]          # motor failure detection off (the one weakening change SIE missed in eval)

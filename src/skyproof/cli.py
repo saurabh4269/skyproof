@@ -50,7 +50,7 @@ def _sie_or_exit(prefer: str | None):
         print(f"SIE is required and not reachable: {exc}", file=sys.stderr)
         raise SystemExit(2)
     print(f"SIE backend: {backend.kind} ({backend.where})")
-    print(f"  models: embed={backend.models.embed} rerank={backend.models.rerank} decide={backend.models.decide} extract={backend.models.extract}")
+    print(f"  models: embed={backend.models.embed} rerank={backend.models.rerank} decide={backend.models.decide} extract={backend.models.extract} plan={backend.models.plan or '(none: rule-based on SIE labels)'}")
     return SIE(client, backend), backend
 
 
@@ -265,6 +265,9 @@ def main(argv: list[str] | None = None) -> int:
                   lambda r: {e["item_id"]: round(e["score"], 3) for e in r["scores"]})
         sie.action_class("Failsafe action: Return mode")
         sie.extract_facts("Failsafe activated: entering Hold for 5 seconds. Return: start return at 499 m. Landing detected.")
+        if m.plan:
+            sie.plan_fix("Test: RC lost in Position mode; vehicle kept hovering. Parameters found: NAV_RCL_ACT (current 0): "
+                         "failsafe action on RC loss. Values: 0=Disabled; 1=Hold; 2=Return; 3=Land")
         return 0
     return 1
 

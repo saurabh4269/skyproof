@@ -1,0 +1,110 @@
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 3.29, "result": "64 vectors (docs 1-64 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.61, "result": "64 vectors (docs 65-128 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.56, "result": "64 vectors (docs 129-192 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.53, "result": "64 vectors (docs 193-256 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.55, "result": "64 vectors (docs 257-320 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.13, "result": "64 vectors (docs 321-384 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.4, "result": "64 vectors (docs 385-448 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.2, "result": "64 vectors (docs 449-512 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.36, "result": "64 vectors (docs 513-576 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.37, "result": "64 vectors (docs 577-640 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.52, "result": "64 vectors (docs 641-704 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.13, "result": "64 vectors (docs 705-768 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.42, "result": "64 vectors (docs 769-832 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.17, "result": "64 vectors (docs 833-896 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.13, "result": "64 vectors (docs 897-960 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.52, "result": "64 vectors (docs 961-1024 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.55, "result": "64 vectors (docs 1025-1088 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.43, "result": "64 vectors (docs 1089-1152 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.55, "result": "64 vectors (docs 1153-1216 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.59, "result": "64 vectors (docs 1217-1280 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.5, "result": "64 vectors (docs 1281-1344 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.62, "result": "64 vectors (docs 1345-1408 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.64, "result": "64 vectors (docs 1409-1472 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.83, "result": "64 vectors (docs 1473-1536 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.5, "result": "64 vectors (docs 1537-1600 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.47, "result": "64 vectors (docs 1601-1664 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.36, "result": "64 vectors (docs 1665-1728 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.36, "result": "64 vectors (docs 1729-1792 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.31, "result": "64 vectors (docs 1793-1856 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.24, "result": "64 vectors (docs 1857-1920 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.51, "result": "64 vectors (docs 1921-1984 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 1.1, "result": "50 vectors (docs 1985-2034 of 2034)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.56, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.78, "result": "top: COM_OBL_RC_ACT(1.00), COM_RC_LOSS_T(1.00), EV_TSK_RC_LOSS(1.00), NAV_RCL_ACT(1.00), NAV_DLL_ACT(1.00), RC_MAP_FAILSAFE(1.00), CBRK_FLIGHTTERM(0.99), SYS_FAIL_RC_RST(0.99), COM_DLL_EXCEPT(0.99), COM_RCL_EXCEPT(0.99)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.77, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.75, "result": "top: NAV_LTR_LAST_DL(0.99), COM_OBL_RC_ACT(0.99), NAV_DLL_ACT(0.99), COM_RC_LOSS_T(0.98), COM_POS_FS_ACT(0.97), NAV_RCL_ACT(0.97), COM_DLL_EXCEPT(0.97), VT_QC_T_ALT_LOSS(0.94), COM_DL_LOSS_T(0.93), COM_GNSSLOSS_ACT(0.93)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.56, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.84, "result": "top: COM_RCL_EXCEPT(1.00), COM_RC_LOSS_T(0.99), RO_STICK_MAP(0.95), MAN_DEADZONE(0.88), NAV_LTR_LAST_DL(0.83), UUV_STICK_MODE(0.80), COM_DLL_EXCEPT(0.79), NAV_RCL_ACT(0.79), RO_YAW_STICK_DZ(0.75), COM_POS_LOW_ACT(0.54)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.56, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.78, "result": "top: COM_DLL_EXCEPT(1.00), NAV_DLL_ACT(0.99), NAV_LTR_LAST_DL(0.99), COM_RC_LOSS_T(0.97), COM_DL_LOSS_T(0.97), COM_GNSSLOSS_ACT(0.87), EV_TSK_RC_LOSS(0.86), COM_ACT_FAIL_ACT(0.83), NAV_RCL_ACT(0.78), CBRK_FLIGHTTERM(0.76)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.61, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.86, "result": "top: BAT_CRIT_THR(1.00), COM_LOW_BAT_ACT(1.00), BAT_EMERGEN_THR(1.00), SYS_FAIL_BAT_LVL(1.00), COM_ARM_ODID(0.99), COM_ARM_BAT_MIN(0.96), COM_POS_LOW_ACT(0.96), COM_ACT_FAIL_ACT(0.94), BAT_AVRG_CURRENT(0.94), CBRK_FLIGHTTERM(0.93)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.76, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.84, "result": "top: BAT_EMERGEN_THR(0.99), COM_LOW_BAT_ACT(0.98), SIM_BAT_DRAIN(0.87), RTL_LAND_DELAY(0.65), RTL_TYPE(0.56), SIM_BAT_MIN_PCT(0.51), SIM_BAT${i}_DRAIN(0.50), SIM_BAT${i}_MIN_PCT(0.46), COM_POS_LOW_ACT(0.30), RTL_DESCEND_ALT(0.30)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.76, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.78, "result": "top: COM_FAIL_ACT_T(0.99), COM_POS_FS_EPH(0.99), COM_POS_LOW_ACT(0.99), NAV_RCL_ACT(0.98), NAV_LTR_LAST_DL(0.97), COM_OBL_RC_ACT(0.97), COM_WIND_MAX_ACT(0.97), COM_ACT_FAIL_ACT(0.94), COM_GNSSLOSS_ACT(0.93), FW_GPSF_LT(0.91)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.56, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.88, "result": "top: GF_ACTION(1.00), GF_CONT_ACTION(0.99), GF_AVOID_NODES(0.94), GF_CONT_H_MARGIN(0.81), CBRK_FLIGHTTERM(0.72), COM_ARM_ODID(0.71), GF_MAX_VER_DIST(0.58), COM_TRAFF_AVOID(0.36), NAV_TRAFF_AVOID(0.17), COM_PARACHUTE(0.12)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.78, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.79, "result": "top: NAV_MIN_GND_DIST(0.33), FW_LAUN_CLR_ALT(0.15), RTL_TYPE(0.08), RTL_CONE_ANG(0.04), RTL_DESCEND_ALT(0.03), RTL_RETURN_ALT(0.02), RTL_MIN_DIST(0.01), MIS_LND_ABRT_ALT(0.01), COM_LOW_BAT_ACT(0.00), RTL_APPR_FORCE(0.00)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.57, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.84, "result": "top: FW_GPSF_LT(0.97), COM_POS_FS_ACT(0.88), COM_POS_LOW_ACT(0.79), RTL_DESCEND_ALT(0.79), NAV_RCL_ACT(0.78), FW_LND_PARA_ALT(0.54), COM_GNSSLOSS_ACT(0.51), MPC_LAND_ALT1(0.49), FD_ALT_LOSS(0.44), FW_LND_PARA_EN(0.39)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.57, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.76, "result": "top: MOTFAIL_C2T(0.99), MOTFAIL_UND_TIME(0.98), CA_FAILURE_MODE(0.95), FD_ACT_EN(0.94), COM_FAIL_ACT_T(0.86), COM_ACT_FAIL_ACT(0.83), NAV_RCL_ACT(0.69), MOTFAIL_IDLE(0.66), COM_POS_FS_ACT(0.55), COM_POS_LOW_ACT(0.50)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.81, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.87, "result": "top: COM_WIND_MAX_ACT(1.00), COM_WIND_MAX(0.99), COM_WIND_WARN(0.99), COM_ARM_ODID(0.98), COM_PARACHUTE(0.96), GF_ACTION(0.92), COM_POS_LOW_ACT(0.91), COM_FLT_TIME_MAX(0.85), COM_TRAFF_AVOID(0.62), NAV_TRAFF_AVOID(0.57)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.56, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.78, "result": "top: MC_RAPTOR_OFFB(0.99), COM_OBL_RC_ACT(0.98), MAV_FWDEXTSP(0.98), COM_OF_LOSS_T(0.95), COM_DLL_EXCEPT(0.94), COM_RC_LOSS_T(0.84), NAV_DLL_ACT(0.57), COM_ACT_FAIL_ACT(0.31), COM_CC_TEMP_WARN(0.28), COM_RCL_EXCEPT(0.24)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.56, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.72, "result": "top: VTQ_DISARM_TRIG(0.99), COM_DISARM_LAND(0.95), COM_DISARM_PRFLT(0.83), VTQ_DISARM_VELO(0.65), LNDMC_ROT_MAX(0.53), COM_SPOOLUP_TIME(0.43), COM_PARACHUTE(0.43), NAV_RCL_ACT(0.26), COM_ACT_FAIL_ACT(0.26), FW_LAUN_MOT_DEL(0.15)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.77, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.75, "result": "top: COM_ARM_WO_GPS(0.99), COM_GNSSLOSS_ACT(0.91), SYS_HAS_NUM_GNSS(0.90), SYS_FAIL_GPS_WRG(0.87), COM_ARM_MIS_REQ(0.82), COM_DISARM_PRFLT(0.57), COM_ARM_AUTH_REQ(0.57), COM_POS_LOW_ACT(0.46), FW_LAUN_CS_LK_DY(0.43), FW_GPSF_LT(0.42)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.61, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.71, "result": "top: SIM_BAT_DRAIN(0.36), BAT${i}_V_EMPTY(0.32), SIM_BAT${i}_DRAIN(0.11), COM_LOW_BAT_ACT(0.11), FW_LAUN_MOT_DEL(0.10), FW_LAUN_AC_THLD(0.09), VT_FW_QC_HMAX(0.09), FW_LAUN_AC_T(0.08), BAT_AVRG_CURRENT(0.06), SIM_BAT_MIN_PCT(0.05)"}
+{"task": "encode", "model": "Qwen/Qwen3-Embedding-4B", "backend": "serverless", "latency_s": 0.76, "result": "query vector dim 2560"}
+{"task": "score", "model": "Qwen/Qwen3-Reranker-4B", "backend": "serverless", "latency_s": 0.84, "result": "top: RTL_APPR_FORCE(1.00), RTL_TYPE(1.00), RTL_RETURN_ALT(1.00), COM_ARM_RTL_REQ(0.98), RTL_PLD_MD(0.94), RTL_MIN_DIST(0.91), RTL_DESCEND_ALT(0.86), RTL_LAND_DELAY(0.85), NAV_TRAFF_AVOID(0.78), MIS_DIST_1WP(0.77)"}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 1.4, "result": {"outcome": "landed_in_place", "p": 0.997, "protective_action": true}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.71, "result": {"outcome": "landed_in_place", "p": 0.996, "protective_action": true}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"outcome": "kept_flying", "p": 0.65, "protective_action": true}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.71, "result": {"outcome": "kept_flying", "p": 0.59, "protective_action": false}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"outcome": "landed_in_place", "p": 0.997, "protective_action": true}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.78, "result": {"outcome": "landed_in_place", "p": 0.996, "protective_action": true}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.57, "result": {"outcome": "landed_in_place", "p": 0.997, "protective_action": true}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.61, "result": {"outcome": "kept_flying", "p": 0.594, "protective_action": false}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.68, "result": {"text": "Failsafe action: Distance-aware return, Critical level return, Emergen", "action": "recover", "p": 0.818}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Warning", "action": "warn", "p": 0.756}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Warning", "action": "warn", "p": 0.756}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"text": "Failsafe action: Distance-aware return, Critical level return, Emergen", "action": "recover", "p": 0.818}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Warning", "action": "warn", "p": 0.756}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Land mode", "action": "recover", "p": 0.694}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Return mode", "action": "recover", "p": 0.787}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Disabled", "action": "nothing", "p": 0.928}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.59, "result": {"text": "Failsafe action: Disabled", "action": "nothing", "p": 0.928}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Return mode", "action": "recover", "p": 0.787}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"text": "Failsafe action: Return mode", "action": "recover", "p": 0.787}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Hold mode (no failsafe)", "action": "nothing", "p": 0.59}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"text": "Failsafe action: Hold mode (no failsafe)", "action": "nothing", "p": 0.59}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Return mode", "action": "recover", "p": 0.787}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.61, "result": {"text": "Failsafe action: Hold mode", "action": "hold", "p": 0.837}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.57, "result": {"text": "Failsafe action: Land mode", "action": "recover", "p": 0.694}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"text": "Failsafe action: Land mode", "action": "recover", "p": 0.694}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"text": "Failsafe action: Warning only", "action": "warn", "p": 0.896}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"text": "Failsafe action: Warning only", "action": "warn", "p": 0.896}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.57, "result": {"text": "Failsafe action: Land mode", "action": "recover", "p": 0.694}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Return mode", "action": "recover", "p": 0.787}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.55, "result": {"text": "Failsafe action: None", "action": "nothing", "p": 0.942}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: None", "action": "nothing", "p": 0.942}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Return mode", "action": "recover", "p": 0.787}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.77, "result": {"text": "Failsafe action: Return", "action": "recover", "p": 0.892}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.55, "result": {"text": "Failsafe action: None", "action": "nothing", "p": 0.942}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.76, "result": {"text": "Failsafe action: None", "action": "nothing", "p": 0.942}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.76, "result": {"text": "Failsafe action: Return", "action": "recover", "p": 0.892}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.56, "result": {"text": "Enable Actuator Failure check: enabled", "action": "nothing", "p": 0.267}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.55, "result": {"text": "Enable Actuator Failure check: disabled", "action": "nothing", "p": 0.822}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.63, "result": {"text": "Enable Actuator Failure check: disabled", "action": "nothing", "p": 0.822}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.55, "result": {"text": "Enable Actuator Failure check: enabled", "action": "nothing", "p": 0.267}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.61, "result": {"text": "Manual control loss timeout. The time in seconds without a new setpoin", "larger_is_later": true, "p_yes": 0.703}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.61, "result": {"text": "Manual control loss timeout. The time in seconds without a new setpoin", "larger_is_later": true, "p_yes": 0.703}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.71, "result": {"text": "Delay between failsafe condition triggered and failsafe reaction. Befo", "larger_is_later": false, "p_yes": 0.492}}
+{"task": "decide", "model": "fastino/GLiNER2.5-Decide", "backend": "serverless", "latency_s": 0.55, "result": {"text": "Delay between failsafe condition triggered and failsafe reaction. Befo", "larger_is_later": false, "p_yes": 0.492}}

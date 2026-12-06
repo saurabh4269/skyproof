@@ -1,0 +1,57 @@
+{
+  "scenario": "motor-out-hover",
+  "description": "One motor stops (ESC output stops, allocator not told) while hovering",
+  "params_read_back": {
+    "NAV_RCL_ACT": 2,
+    "COM_RC_LOSS_T": 0.5,
+    "COM_RCL_EXCEPT": 0,
+    "COM_LOW_BAT_ACT": 3,
+    "COM_ACT_FAIL_ACT": 3,
+    "FD_ACT_EN": 0,
+    "COM_FAIL_ACT_T": 5.0,
+    "SYS_FAIL_BAT_LVL": 2,
+    "CA_FAILURE_MODE": 1
+  },
+  "expected": {
+    "action": "warn",
+    "modes": [],
+    "delay_s": 5.0,
+    "source": "FD_ACT_EN=0 (motor failure detection off)"
+  },
+  "inject": {
+    "kind": "failure",
+    "component": "motor",
+    "type": "wrong",
+    "instance": 1,
+    "t_boot_s": 23.896,
+    "alt_m": 10.008,
+    "mode": "AUTO.LOITER"
+  },
+  "ulog": {
+    "file": "10_09_51.ulg",
+    "bytes": 19115092
+  },
+  "verdict": {
+    "config_consistent": true,
+    "safe": false,
+    "first_action_mode": null,
+    "time_to_action_s": null,
+    "ended_on_ground_disarmed": false,
+    "time_to_disarm_s": null,
+    "touchdown_speed_mps": null,
+    "max_descent_mps": 6.75,
+    "modes_after": [],
+    "texts_after": [
+      [
+        0.0,
+        "Injected: motor wrong, instances 1"
+      ]
+    ],
+    "reasons": [
+      "no protective mode (Return/Land) after the fault",
+      "did not end on the ground and disarmed within the observe window",
+      "fell at up to 6.75 m/s after the fault (policy 5.0 m/s)"
+    ]
+  },
+  "passed": false
+}

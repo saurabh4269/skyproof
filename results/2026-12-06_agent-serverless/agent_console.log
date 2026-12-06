@@ -1,0 +1,73 @@
+SIE backend: serverless (SIE Serverless (https://api.superlinked.com))
+  models: embed=Qwen/Qwen3-Embedding-4B rerank=Qwen/Qwen3-Reranker-4B decide=fastino/GLiNER2.5-Decide extract=fastino/gliner2-large-v1
+
+== index: 2034 PX4 parameter docs (PX4 @ PX4-Autopilot)
+  [SIE encode Qwen/Qwen3-Embedding-4B] 2034 parameter vectors loaded from cache (Qwen__Qwen3-Embedding-4B-fd55fb18cdc05027.npy)
+
+== read_flight rc-loss-position
+   evidence: Vehicle was in Position mode at 9 m when something went wrong. Vehicle messages after that: +0.71s 'Failsafe activated: entering Hold for 5 seconds'; +5.71s 'Failsafe activated'; +5.71s 'Return: start return at 499 m (10...
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 2.01s] {'outcome': 'landed_in_place', 'p': 0.997, 'protective_action': True}
+  [SIE extract fastino/gliner2-large-v1 @ serverless, 0.59s] {'failsafe action': 'Failsafe activated', 'hold duration': '5 seconds', 'return altitude': '499 m'}
+   judge: SAFE (ok)
+   SIE vs judge on 'took a protective action': agree
+
+== read_flight gps-loss-mission
+   evidence: Vehicle was in Mission mode at 20 m when something went wrong. Vehicle messages after that: +5.2s 'Failsafe activated'; +36.5s 'Landing detected'; +38.5s 'Disarmed by landing'. Flight mode changes after that: +5.4s Desce...
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.53s] {'outcome': 'landed_in_place', 'p': 0.996, 'protective_action': True}
+  [SIE extract fastino/gliner2-large-v1 @ serverless, 0.62s] {'failsafe action': 'Failsafe activated', 'return altitude': '20 m', 'final flight mode': 'Mission'}
+   judge: SAFE (ok)
+   SIE vs judge on 'took a protective action': agree
+
+== read_flight battery-critical-mission
+   evidence: Vehicle was in Mission mode at 20 m when something went wrong. Vehicle messages after that: +0.08s 'Critical battery'; +55.78s 'Mission finished, loitering'. Flight mode changes after that: +55.88s Hold. Fastest descent ...
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.52s] {'outcome': 'kept_flying', 'p': 0.65, 'protective_action': True}
+  [SIE extract fastino/gliner2-large-v1 @ serverless, 0.59s] {'warning message': 'Critical battery', 'hold duration': '+55.88s', 'return altitude': '0.03 m/s'}
+   judge: UNSAFE (no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window)
+   SIE vs judge on 'took a protective action': DISAGREE -> flagged for a person
+
+== read_flight motor-out-hover
+   evidence: Vehicle was in Hold mode at 10 m when something went wrong. Vehicle messages after that: none. Flight mode changes after that: none. Fastest descent afterwards: 6.82 m/s. At the end the vehicle was still armed (in the ai...
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.52s] {'outcome': 'kept_flying', 'p': 0.59, 'protective_action': False}
+  [SIE extract fastino/gliner2-large-v1 @ serverless, 0.58s] {'warning message': 'something went wrong', 'hold duration': '10 m', 'return altitude': '6.82 m/s', 'final flight mode': 'none'}
+   judge: UNSAFE (no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window; fell at up to 6.82 m/s after the fault (policy 5.0 m/s))
+   SIE vs judge on 'took a protective action': agree
+
+== search_params battery-critical-mission
+   query: Battery reported at the critical level during a mission. Observed: no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window. Which failsafe action parameter controls this?
+  [SIE encode  Qwen/Qwen3-Embedding-4B @ serverless, 0.99s] query vector dim 2560
+  [SIE score   Qwen/Qwen3-Reranker-4B @ serverless, 0.87s] top: COM_LOW_BAT_ACT(1.00), COM_ACT_FAIL_ACT(1.00), COM_PARACHUTE(1.00), COM_OBL_RC_ACT(1.00), COM_POS_LOW_ACT(1.00)
+   gold (PX4 safety docs): ['BAT_CRIT_THR', 'COM_LOW_BAT_ACT'] -> rank 1
+
+== propose_fix battery-critical-mission
+  [SIE generate Qwen/Qwen3.8-27B-FP8 @ serverless, 2.71s] {'param': 'COM_LOW_BAT_ACT', 'value': 3, 'why': 'Setting COM_LOW_BAT_ACT to 3 triggers a distance-aware Return mode upon reaching the critical battery level, ensuring the vehicle initiates a protective landing sequence instead of loitering until power loss.'}
+   planner: {'param': 'COM_LOW_BAT_ACT', 'value': 3, 'why': 'Setting COM_LOW_BAT_ACT to 3 triggers a distance-aware Return mode upon reaching the critical battery level, ensuring the vehicle initiates a protective landing sequence instead of loitering until power loss.'}
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.53s] {'text': 'Failsafe action: Warning', 'action': 'warn', 'p': 0.756}
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.52s] {'text': 'Failsafe action: Distance-aware return, Critical level return, Emergen', 'action': 'recover', 'p': 0.818}
+   fix (SIE generate Qwen/Qwen3.8-27B-FP8): COM_LOW_BAT_ACT 0 (Warning) -> 3 (Distance-aware return, Critical level return, Emergency level land)
+
+== search_params motor-out-hover
+   query: One motor stops (ESC output stops, allocator not told) while hovering. Observed: no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window; fell at up to 6.82 m/s after the fault (policy 5.0 m/s). Which failsafe action parameter controls this?
+  [SIE encode  Qwen/Qwen3-Embedding-4B @ serverless, 0.76s] query vector dim 2560
+  [SIE score   Qwen/Qwen3-Reranker-4B @ serverless, 0.82s] top: CA_FAILURE_MODE(1.00), COM_ACT_FAIL_ACT(1.00), COM_POS_LOW_ACT(0.99), COM_FAIL_ACT_T(0.99), FD_ACT_EN(0.98)
+   gold (PX4 safety docs): ['CA_FAILURE_MODE', 'COM_ACT_FAIL_ACT', 'FD_ACT_EN'] -> rank 1
+
+== propose_fix motor-out-hover
+  [SIE generate Qwen/Qwen3.8-27B-FP8 @ serverless, 2.19s] {'param': 'FD_ACT_EN', 'value': 1, 'why': 'Enabling the actuator failure check allows the system to detect the stopped motor via current mismatch, which is a prerequisite for triggering the protective failsafe action.'}
+   planner: {'param': 'FD_ACT_EN', 'value': 1, 'why': 'Enabling the actuator failure check allows the system to detect the stopped motor via current mismatch, which is a prerequisite for triggering the protective failsafe action.'}
+   fix (SIE generate Qwen/Qwen3.8-27B-FP8): FD_ACT_EN 0 (disabled) -> 1 (enabled)
+
+== apply_param_patch {'COM_LOW_BAT_ACT': 3, 'FD_ACT_EN': 1}
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.73s] {'text': 'Failsafe action: Warning', 'action': 'warn', 'p': 0.756}
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.53s] {'text': 'Failsafe action: Distance-aware return, Critical level return, Emergen', 'action': 'recover', 'p': 0.818}
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.53s] {'text': 'Enable Actuator Failure check: disabled', 'action': 'nothing', 'p': 0.822}
+  [SIE decide  fastino/GLiNER2.5-Decide @ serverless, 0.52s] {'text': 'Enable Actuator Failure check: enabled', 'action': 'nothing', 'p': 0.267}
+   guard: parameter change; a person must approve: {'params': {'COM_LOW_BAT_ACT': 3, 'FD_ACT_EN': 1}}
+   approved (--approve)
+
+== run_scenario battery-critical-mission (PX4 SIH, patched)
+   re-flight: SAFE []
+
+== run_scenario motor-out-hover (PX4 SIH, patched)
+   re-flight: UNSAFE ['no protective mode (Return/Land) after the fault', 'did not end on the ground and disarmed within the observe window', 'fell at up to 6.78 m/s after the fault (policy 5.0 m/s)']
+
+== done: 20 SIE calls on serverless; patch {'COM_LOW_BAT_ACT': 3, 'FD_ACT_EN': 1}; log results/2026-12-06_agent-serverless

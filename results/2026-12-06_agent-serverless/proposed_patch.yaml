@@ -1,0 +1,4 @@
+name: skyproof-agent
+params:
+  COM_LOW_BAT_ACT: 3
+  FD_ACT_EN: 1

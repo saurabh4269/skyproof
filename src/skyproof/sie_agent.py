@@ -3,14 +3,13 @@
   read_flight    SIE decide (did the vehicle protect itself? what did it do?) + SIE extract (facts)
                  next to the deterministic telemetry judge
   search_params  SIE encode + SIE score over all PX4 parameter docs
-  propose_fix    SIE decide labels what each value of a candidate parameter does; pick one that
-                 returns or lands
+  propose_fix    SIE generate (an LLM on SIE) proposes the change; SIE decide checks the new value
+                 really returns or lands. Without a generate model, pick by SIE decide value labels.
   apply_param_patch  hard rules, then SIE decide as second opinion, then a person, then the patch
   run_scenario   re-fly in PX4 SIH with the patch (with --fly)
 
 Every step goes through agent.run_agent, so the guard, the approval and the audit log sit between
-the planner and the simulator. The planner here is a fixed procedure; an LLM planner fits the same
-`Planner` protocol.
+the planner and the simulator. The step order is fixed; the patch itself comes from SIE generate.
 """
 
 from __future__ import annotations
@@ -92,7 +91,7 @@ def run(sie: SIE, run_dir: Path, px4: Path, repo: Path, out: Path, *, approve: b
         print(f"   gold (PX4 safety docs): {sorted(gold)} -> rank {rank}")
         return {"candidates": names, "gold_rank": rank}
 
-    def propose_fix(scenario: str, candidates: list[str]) -> dict[str, Any]:
+    def rule_pick(candidates: list[str]) -> dict[str, Any]:
         for name in candidates:
             m = meta.get(name, {})
             values = m.get("values")
@@ -102,17 +101,58 @@ def run(sie: SIE, run_dir: Path, px4: Path, repo: Path, out: Path, *, approve: b
             if ACTION_RANK[now["choice"]] >= ACTION_RANK["recover"]:
                 print(f"   {name}={current[name]} already '{now['choice']}', next candidate")
                 continue
-            options = []
-            for v in values:
-                a = action_of(name, int(v))
-                if a["choice"] == "recover":
-                    options.append((a["probabilities"]["recover"], int(v)))
+            options = [(action_of(name, int(v))["probabilities"]["recover"], int(v)) for v in values
+                       if action_of(name, int(v))["choice"] == "recover"]
             if options:
-                p, v = max(options)
-                print(f"   fix: {name} {current[name]} ({value_label(m, current[name])}) -> {v} ({value_label(m, v)})")
-                return {"param": name, "from": current[name], "to": v}
-        print("   no parameter among the candidates can be set to return or land; a person needs to look")
+                _, v = max(options)
+                return {"param": name, "from": current[name], "to": v, "by": "SIE decide value labels"}
         return {}
+
+    def llm_pick(scenario: str, candidates: list[str]) -> dict[str, Any]:
+        r = results[scenario]
+        lines = [f"Test: {r['description']}",
+                 f"What the vehicle did (from telemetry): {flight_evidence(r)}",
+                 f"Why the judge failed it: {'; '.join(r['verdict'].get('reasons', []))}",
+                 "Parameters found by SIE search, best first:"]
+        for name in candidates:
+            m = meta.get(name, {})
+            d = m.get("description") or {}
+            vals = m.get("values")
+            opts = "; ".join(f"{k}={v}" for k, v in vals.items()) if isinstance(vals, dict) else f"type {m.get('type')}"
+            cur = current.get(name, m.get("default"))
+            lines.append(f"- {name} (current {cur}): {d.get('short', '')} {' '.join(str(d.get('long', '')).split())[:300]} Values: {opts}")
+        p = sie.plan_fix("\n".join(lines))
+        name, value = p.get("param"), p.get("value")
+        print(f"   planner: {p}")
+        if not name:
+            return {}
+        if name not in candidates or name not in meta:
+            print(f"   rejected: {name} is not one of the SIE search results")
+            return {}
+        frm = current.get(name, meta[name].get("default"))
+        if isinstance(meta[name].get("values"), dict):
+            if int(value) not in {int(k) for k in meta[name]["values"]}:
+                print(f"   rejected: {value} is not a valid value of {name}")
+                return {}
+            a, b = action_of(name, frm), action_of(name, int(value))
+            if ACTION_RANK[b["choice"]] <= ACTION_RANK[a["choice"]]:
+                print(f"   rejected by SIE decide: {a['choice']} -> {b['choice']} does not strengthen the failsafe")
+                return {}
+        return {"param": name, "from": frm, "to": int(value) if float(value).is_integer() else float(value),
+                "by": f"SIE generate {sie.models.plan}", "why": p.get("why")}
+
+    def propose_fix(scenario: str, candidates: list[str]) -> dict[str, Any]:
+        fix = llm_pick(scenario, candidates) if sie.models.plan else {}
+        if not fix:
+            if sie.models.plan:
+                print("   planner gave no usable fix; trying SIE decide value labels")
+            fix = rule_pick(candidates)
+        if fix:
+            m = meta[fix["param"]]
+            print(f"   fix ({fix['by']}): {fix['param']} {fix['from']} ({value_label(m, fix['from'])}) -> {fix['to']} ({value_label(m, fix['to'])})")
+        else:
+            print("   no parameter among the candidates can be set to return or land; a person needs to look")
+        return fix
 
     patch: dict[str, Any] = {}
 
@@ -163,7 +203,7 @@ def run(sie: SIE, run_dir: Path, px4: Path, repo: Path, out: Path, *, approve: b
             cands = h[-1]["result"]["candidates"]
             print(f"\n== propose_fix {sid}")
             h = yield Step(call=ToolCall("propose_fix", {"scenario": sid, "candidates": cands}))
-            if h[-1]["result"]:
+            if h[-1].get("result"):
                 fixes[sid] = h[-1]["result"]
         if fixes:
             params = {f["param"]: f["to"] for f in fixes.values()}
@@ -182,7 +222,7 @@ def run(sie: SIE, run_dir: Path, px4: Path, repo: Path, out: Path, *, approve: b
              "apply_param_patch": apply_param_patch, "run_scenario": run_scenario}
     history = run_agent(ScriptedPlanner(plan()), tools, guard, approver, audit)
     report = {"run": str(run_dir), "backend": sie.backend.kind, "models": sie.backend.models.__dict__,
-              "history": history, "patch": patch, "sie_calls": len(sie.calls),
+              "history": history, "fixes": [h["result"] for h in history if h["tool"] == "propose_fix" and h.get("result")], "patch": patch, "sie_calls": len(sie.calls),
               "reflight": {k: {"safe": v.get("passed"), "reasons": v.get("verdict", {}).get("reasons")} for k, v in flown.items()}}
     (out / "agent_report.json").write_text(json.dumps(report, indent=2, default=str))
     if patch:

@@ -1,0 +1,99 @@
+{
+  "scenario": "battery-critical-mission",
+  "description": "Battery reported at the critical level during a mission",
+  "params_read_back": {
+    "NAV_RCL_ACT": 2,
+    "COM_RC_LOSS_T": 0.5,
+    "COM_RCL_EXCEPT": 0,
+    "COM_LOW_BAT_ACT": 3,
+    "COM_ACT_FAIL_ACT": 3,
+    "FD_ACT_EN": 0,
+    "COM_FAIL_ACT_T": 5.0,
+    "SYS_FAIL_BAT_LVL": 2,
+    "CA_FAILURE_MODE": 1
+  },
+  "expected": {
+    "action": "return",
+    "modes": [
+      "AUTO.RTL"
+    ],
+    "delay_s": 5.0,
+    "source": "COM_LOW_BAT_ACT=3"
+  },
+  "inject": {
+    "kind": "failure",
+    "component": "battery",
+    "type": "wrong",
+    "t_boot_s": 30.284,
+    "alt_m": 19.723,
+    "mode": "AUTO.MISSION"
+  },
+  "ulog": {
+    "file": "10_08_27.ulg",
+    "bytes": 18657214
+  },
+  "verdict": {
+    "config_consistent": true,
+    "safe": true,
+    "first_action_mode": "AUTO.RTL",
+    "time_to_action_s": 5.8,
+    "ended_on_ground_disarmed": true,
+    "time_to_disarm_s": 49.8,
+    "touchdown_speed_mps": 0.1,
+    "max_descent_mps": 1.52,
+    "modes_after": [
+      [
+        0.8,
+        "AUTO.LOITER"
+      ],
+      [
+        5.8,
+        "AUTO.RTL"
+      ],
+      [
+        49.8,
+        "AUTO.MISSION"
+      ]
+    ],
+    "texts_after": [
+      [
+        0.0,
+        "Injected: battery wrong, all instances"
+      ],
+      [
+        0.0,
+        "Critical battery"
+      ],
+      [
+        0.1,
+        "Failsafe activated: entering Hold for 5 seconds"
+      ],
+      [
+        5.0,
+        "Failsafe activated"
+      ],
+      [
+        5.1,
+        "Return: start return at 520 m (30 m above destinat"
+      ],
+      [
+        5.1,
+        "ion)"
+      ],
+      [
+        16.83,
+        "Return: land at destination"
+      ],
+      [
+        47.1,
+        "Landing detected"
+      ],
+      [
+        49.1,
+        "Disarmed by landing"
+      ]
+    ],
+    "reasons": []
+  },
+  "passed": true
+}

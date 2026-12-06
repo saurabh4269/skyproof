@@ -1,0 +1,209 @@
+{
+  "run": "results/2026-12-06_firmware-defaults",
+  "backend": "self_hosted",
+  "models": {
+    "embed": "intfloat/e5-base-v2",
+    "rerank": "BAAI/bge-reranker-base",
+    "decide": "convaiinnovations/laya-typed-decisions",
+    "extract": "fastino/gliner2-base-v1"
+  },
+  "history": [
+    {
+      "tool": "read_flight",
+      "args": {
+        "scenario": "rc-loss-position"
+      },
+      "result": {
+        "safe": true,
+        "sie_protective": true,
+        "sie_outcome": "landed_in_place",
+        "agree": true,
+        "facts": {
+          "failsafe action": "entering Hold for 5 seconds",
+          "hold duration": "+5.71s",
+          "return altitude": "499 m"
+        }
+      }
+    },
+    {
+      "tool": "read_flight",
+      "args": {
+        "scenario": "gps-loss-mission"
+      },
+      "result": {
+        "safe": true,
+        "sie_protective": true,
+        "sie_outcome": "landed_in_place",
+        "agree": true,
+        "facts": {
+          "warning message": "Landing detected",
+          "failsafe action": "Failsafe activated",
+          "hold duration": "+5.2s",
+          "return altitude": "0.72 m/s"
+        }
+      }
+    },
+    {
+      "tool": "read_flight",
+      "args": {
+        "scenario": "battery-critical-mission"
+      },
+      "result": {
+        "safe": false,
+        "sie_protective": false,
+        "sie_outcome": "kept_flying",
+        "agree": true,
+        "facts": {
+          "warning message": "Critical battery",
+          "hold duration": "+55.88s",
+          "return altitude": "0.03 m/s"
+        }
+      }
+    },
+    {
+      "tool": "read_flight",
+      "args": {
+        "scenario": "motor-out-hover"
+      },
+      "result": {
+        "safe": false,
+        "sie_protective": false,
+        "sie_outcome": "landed_in_place",
+        "agree": true,
+        "facts": {
+          "warning message": "none",
+          "hold duration": "10 m",
+          "return altitude": "6.82 m/s",
+          "final flight mode": "none"
+        }
+      }
+    },
+    {
+      "tool": "search_params",
+      "args": {
+        "scenario": "battery-critical-mission"
+      },
+      "result": {
+        "candidates": [
+          "COM_LOW_BAT_ACT",
+          "COM_RCL_EXCEPT",
+          "COM_ACT_FAIL_ACT",
+          "COM_DLL_EXCEPT",
+          "COM_PARACHUTE"
+        ],
+        "gold_rank": 1
+      }
+    },
+    {
+      "tool": "propose_fix",
+      "args": {
+        "scenario": "battery-critical-mission",
+        "candidates": [
+          "COM_LOW_BAT_ACT",
+          "COM_RCL_EXCEPT",
+          "COM_ACT_FAIL_ACT",
+          "COM_DLL_EXCEPT",
+          "COM_PARACHUTE"
+        ]
+      },
+      "result": {
+        "param": "COM_LOW_BAT_ACT",
+        "from": 0,
+        "to": 3
+      }
+    },
+    {
+      "tool": "search_params",
+      "args": {
+        "scenario": "motor-out-hover"
+      },
+      "result": {
+        "candidates": [
+          "COM_ACT_FAIL_ACT",
+          "CA_FAILURE_MODE",
+          "COM_TRAFF_AVOID",
+          "COM_RCL_EXCEPT",
+          "COM_POS_LOW_ACT"
+        ],
+        "gold_rank": 1
+      }
+    },
+    {
+      "tool": "propose_fix",
+      "args": {
+        "scenario": "motor-out-hover",
+        "candidates": [
+          "COM_ACT_FAIL_ACT",
+          "CA_FAILURE_MODE",
+          "COM_TRAFF_AVOID",
+          "COM_RCL_EXCEPT",
+          "COM_POS_LOW_ACT"
+        ]
+      },
+      "result": {
+        "param": "COM_ACT_FAIL_ACT",
+        "from": 0,
+        "to": 3
+      }
+    },
+    {
+      "tool": "apply_param_patch",
+      "args": {
+        "params": {
+          "COM_LOW_BAT_ACT": 3,
+          "COM_ACT_FAIL_ACT": 3
+        }
+      },
+      "result": {
+        "applied_to": "next simulator run",
+        "params": {
+          "COM_LOW_BAT_ACT": 3,
+          "COM_ACT_FAIL_ACT": 3
+        }
+      }
+    },
+    {
+      "tool": "run_scenario",
+      "args": {
+        "scenario": "battery-critical-mission"
+      },
+      "result": {
+        "safe": true,
+        "reasons": []
+      }
+    },
+    {
+      "tool": "run_scenario",
+      "args": {
+        "scenario": "motor-out-hover"
+      },
+      "result": {
+        "safe": false,
+        "reasons": [
+          "no protective mode (Return/Land) after the fault",
+          "did not end on the ground and disarmed within the observe window",
+          "fell at up to 6.75 m/s after the fault (policy 5.0 m/s)"
+        ]
+      }
+    }
+  ],
+  "patch": {
+    "COM_LOW_BAT_ACT": 3,
+    "COM_ACT_FAIL_ACT": 3
+  },
+  "sie_calls": 26,
+  "reflight": {
+    "battery-critical-mission": {
+      "safe": true,
+      "reasons": []
+    },
+    "motor-out-hover": {
+      "safe": false,
+      "reasons": [
+        "no protective mode (Return/Land) after the fault",
+        "did not end on the ground and disarmed within the observe window",
+        "fell at up to 6.75 m/s after the fault (policy 5.0 m/s)"
+      ]
+    }
+  }
+}

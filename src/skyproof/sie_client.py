@@ -1,8 +1,9 @@
 """SIE connection. SIE is required: there is no silent fallback.
 
 Backend selection, in order:
-  1. --sie self_hosted, or SIE_BASE_URL set  -> a self-hosted sie-server (e.g. http://127.0.0.1:8080)
-  2. --sie serverless, or an API key         -> SIE Serverless. Key from SIE_API_KEY, or from the file
+  1. --sie serverless, or an API key         -> SIE Serverless (the primary backend).
+  2. --sie self_hosted, or SIE_BASE_URL set  -> a self-hosted sie-server (e.g. http://127.0.0.1:8080).
+     SIE Serverless: Key from SIE_API_KEY, or from the file
      named by SIE_API_KEY_FILE, or from `.sie_key` next to the repo. The key is never printed or logged.
 """
 
@@ -29,6 +30,7 @@ class Models:
     rerank: str
     decide: str
     extract: str
+    plan: str | None = None   # an SIE generate model; None -> rule-based proposal from SIE value labels
 
 
 @dataclass(frozen=True)
@@ -60,7 +62,7 @@ def connect(prefer: str | None = None, timeout_s: float = 900.0) -> tuple[SIECli
     load_dotenv(REPO / ".env")
     base_url = os.environ.get("SIE_BASE_URL", "").strip()
     key = _api_key()
-    kind = prefer or ("self_hosted" if base_url else "serverless" if key else "")
+    kind = prefer or ("serverless" if key else "self_hosted" if base_url else "")
     if kind == "self_hosted":
         if not base_url:
             raise SIEUnavailable("--sie self_hosted needs SIE_BASE_URL (e.g. http://127.0.0.1:8080)")

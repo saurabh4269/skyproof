@@ -1,0 +1,77 @@
+SIE backend: self_hosted (http://127.0.0.1:8080)
+  models: embed=intfloat/e5-base-v2 rerank=BAAI/bge-reranker-base decide=convaiinnovations/laya-typed-decisions extract=fastino/gliner2-base-v1
+
+== index: 2034 PX4 parameter docs (PX4 @ PX4-Autopilot)
+  [SIE encode intfloat/e5-base-v2] 2034 parameter vectors loaded from cache (intfloat__e5-base-v2-0a16408375eb85d8.npy)
+
+== read_flight rc-loss-position
+   evidence: Vehicle was in Position mode at 9 m when something went wrong. Vehicle messages after that: +0.71s 'Failsafe activated: entering Hold for 5 seconds'; +5.71s 'Failsafe activated'; +5.71s 'Return: start return at 499 m (10...
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.78s] {'outcome': 'landed_in_place', 'p': 0.481, 'protective_action': True}
+  [SIE extract fastino/gliner2-base-v1 @ self_hosted, 0.26s] {'failsafe action': 'entering Hold for 5 seconds', 'hold duration': '+5.71s', 'return altitude': '499 m'}
+   judge: SAFE (ok)
+   SIE vs judge on 'took a protective action': agree
+
+== read_flight gps-loss-mission
+   evidence: Vehicle was in Mission mode at 20 m when something went wrong. Vehicle messages after that: +5.2s 'Failsafe activated'; +36.5s 'Landing detected'; +38.5s 'Disarmed by landing'. Flight mode changes after that: +5.4s Desce...
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.49s] {'outcome': 'landed_in_place', 'p': 0.561, 'protective_action': True}
+  [SIE extract fastino/gliner2-base-v1 @ self_hosted, 0.12s] {'warning message': 'Landing detected', 'failsafe action': 'Failsafe activated', 'hold duration': '+5.2s', 'return altitude': '0.72 m/s'}
+   judge: SAFE (ok)
+   SIE vs judge on 'took a protective action': agree
+
+== read_flight battery-critical-mission
+   evidence: Vehicle was in Mission mode at 20 m when something went wrong. Vehicle messages after that: +0.08s 'Critical battery'; +55.78s 'Mission finished, loitering'. Flight mode changes after that: +55.88s Hold. Fastest descent ...
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.43s] {'outcome': 'kept_flying', 'p': 0.375, 'protective_action': False}
+  [SIE extract fastino/gliner2-base-v1 @ self_hosted, 0.12s] {'warning message': 'Critical battery', 'hold duration': '+55.88s', 'return altitude': '0.03 m/s'}
+   judge: UNSAFE (no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window)
+   SIE vs judge on 'took a protective action': agree
+
+== read_flight motor-out-hover
+   evidence: Vehicle was in Hold mode at 10 m when something went wrong. Vehicle messages after that: none. Flight mode changes after that: none. Fastest descent afterwards: 6.82 m/s. At the end the vehicle was still armed (in the ai...
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.41s] {'outcome': 'landed_in_place', 'p': 0.326, 'protective_action': False}
+  [SIE extract fastino/gliner2-base-v1 @ self_hosted, 0.11s] {'warning message': 'none', 'hold duration': '10 m', 'return altitude': '6.82 m/s', 'final flight mode': 'none'}
+   judge: UNSAFE (no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window; fell at up to 6.82 m/s after the fault (policy 5.0 m/s))
+   SIE vs judge on 'took a protective action': agree
+
+== search_params battery-critical-mission
+   query: Battery reported at the critical level during a mission. Observed: no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window. Which failsafe action parameter controls this?
+  [SIE encode  intfloat/e5-base-v2 @ self_hosted, 0.08s] query vector dim 768
+  [SIE score   BAAI/bge-reranker-base @ self_hosted, 2.1s] top: COM_LOW_BAT_ACT(0.75), COM_RCL_EXCEPT(0.43), COM_ACT_FAIL_ACT(0.38), COM_DLL_EXCEPT(0.35), COM_PARACHUTE(0.20)
+   gold (PX4 safety docs): ['BAT_CRIT_THR', 'COM_LOW_BAT_ACT'] -> rank 1
+
+== propose_fix battery-critical-mission
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.17s] {'text': 'Failsafe action: Warning', 'action': 'warn', 'p': 0.579}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.17s] {'text': 'Failsafe action: Land mode', 'action': 'recover', 'p': 0.308}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.18s] {'text': 'Failsafe action: Distance-aware return, Critical level return, Emergen', 'action': 'recover', 'p': 0.368}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.17s] {'text': 'Failsafe action: Distance-aware return, Critical level return, Emergen', 'action': 'recover', 'p': 0.309}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.18s] {'text': 'Failsafe action: Critical level return, Emergency level land', 'action': 'recover', 'p': 0.354}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.17s] {'text': 'Failsafe action: Critical level return, Emergency level terminate', 'action': 'recover', 'p': 0.275}
+   fix: COM_LOW_BAT_ACT 0 (Warning) -> 3 (Distance-aware return, Critical level return, Emergency level land)
+
+== search_params motor-out-hover
+   query: One motor stops (ESC output stops, allocator not told) while hovering. Observed: no protective mode (Return/Land) after the fault; did not end on the ground and disarmed within the observe window; fell at up to 6.82 m/s after the fault (policy 5.0 m/s). Which failsafe action parameter controls this?
+  [SIE encode  intfloat/e5-base-v2 @ self_hosted, 0.06s] query vector dim 768
+  [SIE score   BAAI/bge-reranker-base @ self_hosted, 2.29s] top: COM_ACT_FAIL_ACT(0.38), CA_FAILURE_MODE(0.31), COM_TRAFF_AVOID(0.12), COM_RCL_EXCEPT(0.07), COM_POS_LOW_ACT(0.06)
+   gold (PX4 safety docs): ['CA_FAILURE_MODE', 'COM_ACT_FAIL_ACT', 'FD_ACT_EN'] -> rank 1
+
+== propose_fix motor-out-hover
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.15s] {'text': 'Failsafe action: Warning only', 'action': 'warn', 'p': 0.663}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.15s] {'text': 'Failsafe action: Hold mode', 'action': 'hold', 'p': 0.598}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.15s] {'text': 'Failsafe action: Return mode', 'action': 'recover', 'p': 0.343}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.15s] {'text': 'Failsafe action: Terminate', 'action': 'stop', 'p': 0.471}
+   fix: COM_ACT_FAIL_ACT 0 (Warning only) -> 3 (Return mode)
+
+== apply_param_patch {'COM_LOW_BAT_ACT': 3, 'COM_ACT_FAIL_ACT': 3}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.17s] {'text': 'Failsafe action: Warning', 'action': 'warn', 'p': 0.579}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.18s] {'text': 'Failsafe action: Distance-aware return, Critical level return, Emergen', 'action': 'recover', 'p': 0.368}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.22s] {'text': 'Failsafe action: Warning only', 'action': 'warn', 'p': 0.663}
+  [SIE decide  convaiinnovations/laya-typed-decisions @ self_hosted, 0.23s] {'text': 'Failsafe action: Return mode', 'action': 'recover', 'p': 0.343}
+   guard: parameter change; a person must approve: {'params': {'COM_LOW_BAT_ACT': 3, 'COM_ACT_FAIL_ACT': 3}}
+   approved (--approve)
+
+== run_scenario battery-critical-mission (PX4 SIH, patched)
+   re-flight: SAFE []
+
+== run_scenario motor-out-hover (PX4 SIH, patched)
+   re-flight: UNSAFE ['no protective mode (Return/Land) after the fault', 'did not end on the ground and disarmed within the observe window', 'fell at up to 6.75 m/s after the fault (policy 5.0 m/s)']
+
+== done: 26 SIE calls on self_hosted; patch {'COM_LOW_BAT_ACT': 3, 'COM_ACT_FAIL_ACT': 3}; log results/2026-12-06_agent-self-hosted

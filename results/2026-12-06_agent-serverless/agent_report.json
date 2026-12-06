@@ -1,0 +1,229 @@
+{
+  "run": "results/2026-12-06_firmware-defaults",
+  "backend": "serverless",
+  "models": {
+    "embed": "Qwen/Qwen3-Embedding-4B",
+    "rerank": "Qwen/Qwen3-Reranker-4B",
+    "decide": "fastino/GLiNER2.5-Decide",
+    "extract": "fastino/gliner2-large-v1",
+    "plan": "Qwen/Qwen3.8-27B-FP8"
+  },
+  "history": [
+    {
+      "tool": "read_flight",
+      "args": {
+        "scenario": "rc-loss-position"
+      },
+      "result": {
+        "safe": true,
+        "sie_protective": true,
+        "sie_outcome": "landed_in_place",
+        "agree": true,
+        "facts": {
+          "failsafe action": "Failsafe activated",
+          "hold duration": "5 seconds",
+          "return altitude": "499 m"
+        }
+      }
+    },
+    {
+      "tool": "read_flight",
+      "args": {
+        "scenario": "gps-loss-mission"
+      },
+      "result": {
+        "safe": true,
+        "sie_protective": true,
+        "sie_outcome": "landed_in_place",
+        "agree": true,
+        "facts": {
+          "failsafe action": "Failsafe activated",
+          "return altitude": "20 m",
+          "final flight mode": "Mission"
+        }
+      }
+    },
+    {
+      "tool": "read_flight",
+      "args": {
+        "scenario": "battery-critical-mission"
+      },
+      "result": {
+        "safe": false,
+        "sie_protective": true,
+        "sie_outcome": "kept_flying",
+        "agree": false,
+        "facts": {
+          "warning message": "Critical battery",
+          "hold duration": "+55.88s",
+          "return altitude": "0.03 m/s"
+        }
+      }
+    },
+    {
+      "tool": "read_flight",
+      "args": {
+        "scenario": "motor-out-hover"
+      },
+      "result": {
+        "safe": false,
+        "sie_protective": false,
+        "sie_outcome": "kept_flying",
+        "agree": true,
+        "facts": {
+          "warning message": "something went wrong",
+          "hold duration": "10 m",
+          "return altitude": "6.82 m/s",
+          "final flight mode": "none"
+        }
+      }
+    },
+    {
+      "tool": "search_params",
+      "args": {
+        "scenario": "battery-critical-mission"
+      },
+      "result": {
+        "candidates": [
+          "COM_LOW_BAT_ACT",
+          "COM_ACT_FAIL_ACT",
+          "COM_PARACHUTE",
+          "COM_OBL_RC_ACT",
+          "COM_POS_LOW_ACT"
+        ],
+        "gold_rank": 1
+      }
+    },
+    {
+      "tool": "propose_fix",
+      "args": {
+        "scenario": "battery-critical-mission",
+        "candidates": [
+          "COM_LOW_BAT_ACT",
+          "COM_ACT_FAIL_ACT",
+          "COM_PARACHUTE",
+          "COM_OBL_RC_ACT",
+          "COM_POS_LOW_ACT"
+        ]
+      },
+      "result": {
+        "param": "COM_LOW_BAT_ACT",
+        "from": 0,
+        "to": 3,
+        "by": "SIE generate Qwen/Qwen3.8-27B-FP8",
+        "why": "Setting COM_LOW_BAT_ACT to 3 triggers a distance-aware Return mode upon reaching the critical battery level, ensuring the vehicle initiates a protective landing sequence instead of loitering until power loss."
+      }
+    },
+    {
+      "tool": "search_params",
+      "args": {
+        "scenario": "motor-out-hover"
+      },
+      "result": {
+        "candidates": [
+          "CA_FAILURE_MODE",
+          "COM_ACT_FAIL_ACT",
+          "COM_POS_LOW_ACT",
+          "COM_FAIL_ACT_T",
+          "FD_ACT_EN"
+        ],
+        "gold_rank": 1
+      }
+    },
+    {
+      "tool": "propose_fix",
+      "args": {
+        "scenario": "motor-out-hover",
+        "candidates": [
+          "CA_FAILURE_MODE",
+          "COM_ACT_FAIL_ACT",
+          "COM_POS_LOW_ACT",
+          "COM_FAIL_ACT_T",
+          "FD_ACT_EN"
+        ]
+      },
+      "result": {
+        "param": "FD_ACT_EN",
+        "from": 0,
+        "to": 1,
+        "by": "SIE generate Qwen/Qwen3.8-27B-FP8",
+        "why": "Enabling the actuator failure check allows the system to detect the stopped motor via current mismatch, which is a prerequisite for triggering the protective failsafe action."
+      }
+    },
+    {
+      "tool": "apply_param_patch",
+      "args": {
+        "params": {
+          "COM_LOW_BAT_ACT": 3,
+          "FD_ACT_EN": 1
+        }
+      },
+      "result": {
+        "applied_to": "next simulator run",
+        "params": {
+          "COM_LOW_BAT_ACT": 3,
+          "FD_ACT_EN": 1
+        }
+      }
+    },
+    {
+      "tool": "run_scenario",
+      "args": {
+        "scenario": "battery-critical-mission"
+      },
+      "result": {
+        "safe": true,
+        "reasons": []
+      }
+    },
+    {
+      "tool": "run_scenario",
+      "args": {
+        "scenario": "motor-out-hover"
+      },
+      "result": {
+        "safe": false,
+        "reasons": [
+          "no protective mode (Return/Land) after the fault",
+          "did not end on the ground and disarmed within the observe window",
+          "fell at up to 6.78 m/s after the fault (policy 5.0 m/s)"
+        ]
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "param": "COM_LOW_BAT_ACT",
+      "from": 0,
+      "to": 3,
+      "by": "SIE generate Qwen/Qwen3.8-27B-FP8",
+      "why": "Setting COM_LOW_BAT_ACT to 3 triggers a distance-aware Return mode upon reaching the critical battery level, ensuring the vehicle initiates a protective landing sequence instead of loitering until power loss."
+    },
+    {
+      "param": "FD_ACT_EN",
+      "from": 0,
+      "to": 1,
+      "by": "SIE generate Qwen/Qwen3.8-27B-FP8",
+      "why": "Enabling the actuator failure check allows the system to detect the stopped motor via current mismatch, which is a prerequisite for triggering the protective failsafe action."
+    }
+  ],
+  "patch": {
+    "COM_LOW_BAT_ACT": 3,
+    "FD_ACT_EN": 1
+  },
+  "sie_calls": 20,
+  "reflight": {
+    "battery-critical-mission": {
+      "safe": true,
+      "reasons": []
+    },
+    "motor-out-hover": {
+      "safe": false,
+      "reasons": [
+        "no protective mode (Return/Land) after the fault",
+        "did not end on the ground and disarmed within the observe window",
+        "fell at up to 6.78 m/s after the fault (policy 5.0 m/s)"
+      ]
+    }
+  }
+}

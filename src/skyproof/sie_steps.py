@@ -129,6 +129,32 @@ class SIE:
         ranked = sorted((Ranked(str(e["item_id"]), float(e["score"])) for e in res["scores"]), key=lambda r: -r.score)
         return ranked[:top_k]
 
+    # ---------- propose the patch ----------
+    def plan_fix(self, prompt: str) -> dict[str, Any]:
+        """SIE generate (chat completions) proposes one parameter change as JSON."""
+        model = self.models.plan
+        system = ("You are a PX4 flight-safety engineer. You get a failed failsafe test from PX4 SITL and the parameters "
+                  "an SIE search found. Propose the single parameter change that makes the vehicle protect itself. "
+                  "Answer with JSON only: {\"param\": NAME, \"value\": NUMBER, \"why\": ONE SENTENCE}. "
+                  "If no listed parameter can fix it, answer {\"param\": null, \"why\": ONE SENTENCE}.")
+
+        def call():
+            return self.client.chat_completions(model=model, messages=[{"role": "system", "content": system},
+                                                                       {"role": "user", "content": prompt}],
+                                                max_tokens=400, temperature=0)
+
+        def parse(r):
+            text = r["choices"][0]["message"]["content"] or ""
+            text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+            m = re.search(r"\{.*\}", text, flags=re.S)
+            try:
+                return json.loads(m.group(0)) if m else {"param": None, "why": f"unparseable: {text[:120]}"}
+            except json.JSONDecodeError:
+                return {"param": None, "why": f"unparseable: {text[:120]}"}
+
+        out = self._call("generate", model, call, parse)
+        return parse(out)
+
     # ---------- check the patch ----------
     def action_class(self, text: str) -> dict[str, Any]:
         schema = {"action": {"type": "choice", "instructions": "What does the vehicle do with this failsafe setting?", "criteria": ACTION_CRITERIA}}
