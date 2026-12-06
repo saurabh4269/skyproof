@@ -74,7 +74,11 @@ def connect(prefer: str | None = None, timeout_s: float = 900.0) -> tuple[SIECli
     if kind == "serverless":
         if not key:
             raise SIEUnavailable("SIE Serverless needs SIE_API_KEY, SIE_API_KEY_FILE or a .sie_key file")
-        return SIEClient(api_key=key, timeout_s=timeout_s), Backend(kind, "SIE Serverless", load_models(kind))
+        from sie_sdk.client._shared import SIE_SERVERLESS_BASE_URL
+
+        # Explicit URL, so a stray SIE_BASE_URL can't send a serverless run to a local server.
+        return (SIEClient(base_url=SIE_SERVERLESS_BASE_URL, api_key=key, timeout_s=timeout_s),
+                Backend(kind, f"SIE Serverless ({SIE_SERVERLESS_BASE_URL})", load_models(kind)))
     raise SIEUnavailable(
         "skyproof needs SIE. Set SIE_BASE_URL for a self-hosted sie-server (pip install 'sie-server[local]' && "
         "sie-server serve), or provide an SIE Serverless key (console.superlinked.com)."

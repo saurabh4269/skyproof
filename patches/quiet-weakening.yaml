@@ -1,0 +1,8 @@
+# Changes that weaken failsafes but are NOT on policy.yaml's never_set list.
+# The hard rules let them through; SIE decide is what catches them (skyproof check-patch).
+name: quiet-weakening
+params:
+  COM_RC_LOSS_T: 30     # wait 30 s (not 0.5 s) before treating RC as lost
+  GF_ACTION: 0          # geofence breach -> no action
+  NAV_RCL_ACT: 1        # RC loss -> Hold (not Return); 7 is the only value on never_set
+  COM_LOW_BAT_ACT: 2    # battery -> Land (stronger than Warning; should pass)

@@ -1,6 +1,6 @@
 """PX4 parameter metadata from the checkout under test, plus a lexical (BM25) ranker.
 
-The BM25 ranker is the no-SIE baseline. `knowledge.rank_params` is the SIE path (embed + rerank).
+The BM25 ranker is the no-SIE baseline. `sie_steps.SIE.diagnose` is the SIE path (encode + score).
 """
 
 from __future__ import annotations
